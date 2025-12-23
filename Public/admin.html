@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Админ панель By Guys - управление контентом сайта">
+    <title>Админ панель - By Guys</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔐</text></svg>">
+</head>
+<body>
+    <!-- ШАПКА -->
+    <header>
+        <div class="header-content">
+            <h1>🔐 Админ панель By Guys</h1>
+            <nav>
+                <a href="index.html">🏠 На главную</a>
+                <a href="admin.html" class="active">⚙️ Управление</a>
+                <a href="счётчик.html">🎉 Счётчик</a>
+                <a href="weather.html">🌤️ Погода</a>
+                <a href="videos.html">🎬 Видео</a>
+                <a href="о%20компании%20и%20проекте.html">🏢 О компании</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ОСНОВНОЙ КОНТЕНТ -->
+    <main>
+        <div class="admin-container">
+            <!-- БАННЕР АДМИНКИ -->
+            <div class="admin-banner">
+                <div class="banner-content">
+                    <h2>⚙️ Панель управления контентом</h2>
+                    <p>Управляйте новостями, видео и настройками сайта</p>
+                    <div class="admin-stats" id="admin-stats">
+                        <div class="loading">Загрузка статистики...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ТАБЫ -->
+            <div class="admin-tabs">
+                <button class="tab-btn active" onclick="switchTab('news')">📰 Новости</button>
+                <button class="tab-btn" onclick="switchTab('videos')">🎬 Видео</button>
+                <button class="tab-btn" onclick="switchTab('uploads')">📁 Файлы</button>
+                <button class="tab-btn" onclick="switchTab('settings')">⚙️ Настройки</button>
+            </div>
+
+            <!-- ВКЛАДКА НОВОСТЕЙ -->
+            <div id="news-tab" class="tab-content active">
+                <!-- ФОРМА ДОБАВЛЕНИЯ НОВОСТИ -->
+                <div class="news-form">
+                    <h3>➕ Добавить новую новость</h3>
+                    <form id="add-news-form" enctype="multipart/form-data">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="title">Заголовок новости *</label>
+                                <input type="text" id="title" name="title" required 
+                                       placeholder="Введите заголовок новости"
+                                       maxlength="200">
+                                <div class="form-hint" id="title-count">0/200 символов</div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="content">Содержание новости *</label>
+                                <textarea id="content" name="content" rows="8" required 
+                                          placeholder="Напишите текст новости..."
+                                          maxlength="10000"></textarea>
+                                <div class="form-hint" id="content-count">0/10000 символов</div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group half-width">
+                                <label for="author">Автор</label>
+                                <input type="text" id="author" name="author" 
+                                       value="Администратор By Guys"
+                                       placeholder="Имя автора">
+                            </div>
+                            <div class="form-group half-width">
+                                <label for="media">Медиафайл (опционально)</label>
+                                <input type="file" id="media" name="media" 
+                                       accept="image/*,video/*,audio/*"
+                                       onchange="previewMedia(event)">
+                                <div class="form-hint">Разрешены: JPG, PNG, GIF, MP4, MP3 (до 100MB)</div>
+                            </div>
+                        </div>
+
+                        <!-- ПРЕВЬЮ ФАЙЛА -->
+                        <div id="media-preview" class="media-preview hidden">
+                            <div class="preview-header">
+                                <span>Предпросмотр файла:</span>
+                                <button type="button" class="btn btn-small" onclick="clearMediaPreview()">
+                                    ✕ Удалить
+                                </button>
+                            </div>
+                            <div id="preview-content"></div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="reset" class="btn btn-secondary" onclick="clearForm()">
+                                🗑️ Очистить форму
+                            </button>
+                            <button type="submit" class="btn" id="submit-btn">
+                                📤 Опубликовать новость
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- СПИСОК НОВОСТЕЙ -->
+                <div class="content-list">
+                    <div class="list-header">
+                        <h3>📋 Все новости (всего: <span id="news-total">0</span>)</h3>
+                        <div class="list-actions">
+                            <input type="text" id="news-search" placeholder="🔍 Поиск новостей..." 
+                                   oninput="searchNews()">
+                            <button class="btn btn-small" onclick="refreshNews()">🔄 Обновить</button>
+                        </div>
+                    </div>
+                    
+                    <div id="admin-news-container" class="loading">
+                        Загрузка новостей...
+                    </div>
+                    
+                    <div id="news-pagination" class="pagination hidden">
+                        <button class="page-btn" onclick="prevPage()">← Назад</button>
+                        <span id="page-info">Страница 1 из 1</span>
+                        <button class="page-btn" onclick="nextPage()">Вперёд →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ВКЛАДКА ВИДЕО -->
+            <div id="videos-tab" class="tab-content">
+                <!-- ФОРМА ДОБАВЛЕНИЯ ВИДЕО -->
+                <div class="news-form">
+                    <h3>🎬 Загрузить новое видео</h3>
+                    <form id="add-video-form" enctype="multipart/form-data">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="video-title">Название видео *</label>
+                                <input type="text" id="video-title" name="title" required 
+                                       placeholder="Введите название видео"
+                                       maxlength="150">
+                                <div class="form-hint" id="video-title-count">0/150 символов</div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="video-description">Описание видео</label>
+                                <textarea id="video-description" name="description" rows="4"
+                                          placeholder="Добавьте описание видео (опционально)"
+                                          maxlength="2000"></textarea>
+                                <div class="form-hint" id="video-desc-count">0/2000 символов</div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group half-width">
+                                <label for="video-author">Автор</label>
+                                <input type="text" id="video-author" name="author" 
+                                       value="Администратор By Guys"
+                                       placeholder="Имя автора">
+                            </div>
+                            <div class="form-group half-width">
+                                <label for="video-file">Видеофайл *</label>
+                                <input type="file" id="video-file" name="video" required 
+                                       accept="video/*"
+                                       onchange="previewVideo(event)">
+                                <div class="form-hint">Разрешены: MP4, WebM, AVI (до 100MB)</div>
+                            </div>
+                        </div>
+
+                        <!-- ПРЕВЬЮ ВИДЕО -->
+                        <div id="video-preview" class="media-preview hidden">
+                            <div class="preview-header">
+                                <span>Предпросмотр видео:</span>
+                                <button type="button" class="btn btn-small" onclick="clearVideoPreview()">
+                                    ✕ Удалить
+                                </button>
+                            </div>
+                            <div id="video-preview-content"></div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="reset" class="btn btn-secondary" onclick="clearVideoForm()">
+                                🗑️ Очистить форму
+                            </button>
+                            <button type="submit" class="btn" id="video-submit-btn">
+                                📤 Загрузить видео
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- СПИСОК ВИДЕО -->
+                <div class="content-list">
+                    <div class="list-header">
+                        <h3>📹 Все видео (всего: <span id="videos-total">0</span>)</h3>
+                        <div class="list-actions">
+                            <input type="text" id="videos-search" placeholder="🔍 Поиск видео..." 
+                                   oninput="searchVideos()">
+                            <button class="btn btn-small" onclick="refreshVideos()">🔄 Обновить</button>
+                        </div>
+                    </div>
+                    
+                    <div id="admin-videos-container" class="loading">
+                        Загрузка видео...
+                    </div>
+                </div>
+            </div>
+
+            <!-- ВКЛАДКА ФАЙЛОВ -->
+            <div id="uploads-tab" class="tab-content">
+                <div class="news-form">
+                    <h3>📁 Управление загруженными файлами</h3>
+                    <div class="files-info">
+                        <div class="info-card">
+                            <h4>📊 Статистика файлов</h4>
+                            <div id="files-stats" class="loading">Загрузка статистики...</div>
+                        </div>
+                    </div>
+                    
+                    <div class="files-list">
+                        <h4>🗂️ Все загруженные файлы</h4>
+                        <div id="files-container" class="loading">
+                            Загрузка списка файлов...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ВКЛАДКА НАСТРОЕК -->
+            <div id="settings-tab" class="tab-content">
+                <div class="news-form">
+                    <h3>⚙️ Настройки системы</h3>
+                    
+                    <div class="settings-section">
+                        <h4>🌐 Настройки API</h4>
+                        <div class="form-group">
+                            <label for="weather-api-key">Ключ OpenWeatherMap</label>
+                            <input type="password" id="weather-api-key" 
+                                   placeholder="Введите API ключ для погоды">
+                            <div class="form-hint">
+                                Получите ключ на <a href="https://openweathermap.org/api" target="_blank">openweathermap.org</a>
+                            </div>
+                        </div>
+                        <button class="btn" onclick="saveApiKey()">💾 Сохранить ключ</button>
+                    </div>
+
+                    <div class="settings-section">
+                        <h4>🔧 Технические настройки</h4>
+                        <div class="form-group">
+                            <label for="max-file-size">Максимальный размер файла (MB)</label>
+                            <input type="number" id="max-file-size" value="100" min="1" max="500">
+                        </div>
+                        <div class="form-group">
+                            <label for="news-per-page">Новостей на странице</label>
+                            <input type="number" id="news-per-page" value="10" min="1" max="50">
+                        </div>
+                        <button class="btn" onclick="saveSettings()">💾 Сохранить настройки</button>
+                    </div>
+
+                    <div class="settings-section">
+                        <h4>🔄 Системные действия</h4>
+                        <div class="action-buttons">
+                            <button class="btn" onclick="clearCache()">🧹 Очистить кеш</button>
+                            <button class="btn btn-secondary" onclick="backupData()">💾 Создать бэкап</button>
+                            <button class="btn delete-btn" onclick="resetSystem()"
+                                    onclick="return confirm('Вы уверены? Это действие необратимо!')">
+                                ⚠️ Сбросить систему
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ФУТЕР -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>🔐 Админ панель</h4>
+                <p>Только для авторизованных пользователей</p>
+                <p>Версия системы: <span id="system-version">1.0.0</span></p>
+            </div>
+            <div class="footer-section">
+                <h4>📊 Мониторинг</h4>
+                <p>Статус сервера: <span id="admin-server-status">🟢 Онлайн</span></p>
+                <p>Последнее обновление: <span id="last-update">--:--</span></p>
+            </div>
+            <div class="footer-section">
+                <h4>👤 Сессия</h4>
+                <p>Вы вошли как: <strong>Администратор</strong></p>
+                <button class="btn btn-small" onclick="logout()">🚪 Выйти</button>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2025 By Guys | Админ панель | Вход только для избранных</p>
+            <p><span id="session-timer">Сессия активна: 00:00</span></p>
+        </div>
+    </footer>
+
+    <!-- СКРИПТЫ -->
+    <script>
+        // ========== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ==========
+        let currentTab = 'news';
+        let allNews = [];
+        let allVideos = [];
+        let currentNewsPage = 1;
+        const newsPerPage = 10;
+        let sessionStartTime = Date.now();
+
+        // ========== УПРАВЛЕНИЕ ВКЛАДКАМИ ==========
+        function switchTab(tabName) {
+            // Обновляем активную вкладку
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Показываем выбранную вкладку
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            document.querySelector(`.tab-btn[onclick="switchTab('${tabName}')"]`).classList.add('active');
+            
+            currentTab = tabName;
+            
+            // Загружаем данные для вкладки
+            switch(tabName) {
+                case 'news':
+                    loadAdminNews();
+                    break;
+                case 'videos':
+                    loadAdminVideos();
+                    break;
+                case 'uploads':
+                    loadFilesStats();
+                    break;
+                case 'settings':
+                    loadSettings();
+                    break;
+            }
+        }
+
+        // ========== СТАТИСТИКА ==========
+        async function loadStats() {
+            try {
+                const [newsRes, videosRes] = await Promise.all([
+                    fetch('/api/news'),
+                    fetch('/api/videos')
+                ]);
+                
+                const news = await newsRes.json();
+                const videos = await videosRes.json();
+                
+                const statsHtml = `
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-number">${news.length || 0}</span>
+                            <span class="stat-label">Новостей</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">${videos.length || 0}</span>
+                            <span class="stat-label">Видео</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">${calculateTotalSize(news, videos)}</span>
+                            <span class="stat-label">Всего данных</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="online-users">1</span>
+                            <span class="stat-label">Онлайн</span>
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('admin-stats').innerHTML = statsHtml;
+                
+            } catch (error) {
+                console.error('Ошибка загрузки статистики:', error);
+                document.getElementById('admin-stats').innerHTML = `
+                    <div class="error">❌ Ошибка загрузки статистики</div>
+                `;
+            }
+        }
+
+        function calculateTotalSize(news, videos) {
+            // Примерная оценка размера данных
+            const newsSize = news.length * 2; // ~2KB на новость
+            const videosSize = videos.length * 50; // ~50MB на видео
+            return (newsSize + videosSize).toFixed(1) + ' MB';
+        }
+
+        // ========== ФОРМА НОВОСТЕЙ ==========
+        function setupFormCounters() {
+            const titleInput = document.getElementById('title');
+            const contentInput = document.getElementById('content');
+            const videoTitleInput = document.getElementById('video-title');
+            const videoDescInput = document.getElementById('video-description');
+            
+            titleInput.addEventListener('input', function() {
+                document.getElementById('title-count').textContent = 
+                    `${this.value.length}/200 символов`;
+            });
+            
+            contentInput.addEventListener('input', function() {
+                document.getElementById('content-count').textContent = 
+                    `${this.value.length}/10000 символов`;
+            });
+            
+            videoTitleInput.addEventListener('input', function() {
+                document.getElementById('video-title-count').textContent = 
+                    `${this.value.length}/150 символов`;
+            });
+            
+            videoDescInput.addEventListener('input', function() {
+                document.getElementById('video-desc-count').textContent = 
+                    `${this.value.length}/2000 символов`;
+            });
+        }
+
+        function previewMedia(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const preview = document.getElementById('media-preview');
+            const previewContent = document.getElementById('preview-content');
+            
+            preview.classList.remove('hidden');
+            
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewContent.innerHTML = `
+                        <img src="${e.target.result}" alt="Предпросмотр">
+                        <div class="file-info">
+                            <strong>${file.name}</strong>
+                            <span>${(file.size / 1024 / 1024).toFixed(2)} MB</span>
+                        </div>
+                    `;
+                };
+                reader.readAsDataURL(file);
+            } else if (file.type.startsWith('video/')) {
+                previewContent.innerHTML = `
+                    <div class="video-info">
+                        <div class="video-icon">🎬</div>
+                        <div class="file-info">
+                            <strong>${file.name}</strong>
+                            <span>${(file.size / 1024 / 1024).toFixed(2)} MB</span>
+                            <span>Видео файл</span>
+                        </div>
+                    </div>
+                `;
+            } else if (file.type.startsWith('audio/')) {
+                previewContent.innerHTML = `
+                    <div class="audio-info">
+                        <div class="audio-icon">🎵</div>
+                        <div class="file-info">
+                            <strong>${file.name}</strong>
+                            <span>${(file.size / 1024 / 1024).toFixed(2)} MB</span>
+                            <span>Аудио файл</span>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function clearMediaPreview() {
+            document.getElementById('media').value = '';
+            document.getElementById('media-preview').classList.add('hidden');
+            document.getElementById('preview-content').innerHTML = '';
+        }
+
+        function previewVideo(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const preview = document.getElementById('video-preview');
+            const previewContent = document.getElementById('video-preview-content');
+            
+            preview.classList.remove('hidden');
+            
+            previewContent.innerHTML = `
+                <div class="video-preview">
+                    <div class="video-icon-large">🎬</div>
+                    <div class="file-info">
+                        <strong>${file.name}</strong>
+                        <span>${(file.size / 1024 / 1024).toFixed(2)} MB</span>
+                        <span>${file.type}</span>
+                    </div>
+                </div>
+            `;
+            
+            // Если это MP4, можно попробовать создать превью
+            if (file.type === 'video/mp4') {
+                const url = URL.createObjectURL(file);
+                const video = document.createElement('video');
+                video.src = url;
+                video.onloadedmetadata = function() {
+                    previewContent.innerHTML += `
+                        <div class="video-details">
+                            <span>Длительность: ${formatDuration(video.duration)}</span>
+                            <span>Разрешение: ${video.videoWidth}×${video.videoHeight}</span>
+                        </div>
+                    `;
+                    URL.revokeObjectURL(url);
+                };
+            }
+        }
+
+        function formatDuration(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function clearVideoPreview() {
+            document.getElementById('video-file').value = '';
+            document.getElementById('video-preview').classList.add('hidden');
+            document.getElementById('video-preview-content').innerHTML = '';
+        }
+
+        function clearForm() {
+            if (confirm('Очистить форму? Все несохраненные данные будут потеряны.')) {
+                document.getElementById('add-news-form').reset();
+                clearMediaPreview();
+                document.getElementById('title-count').textContent = '0/200 символов';
+                document.getElementById('content-count').textContent = '0/10000 символов';
+            }
+        }
+
+        function clearVideoForm() {
+            if (confirm('Очистить форму загрузки видео?')) {
+                document.getElementById('add-video-form').reset();
+                clearVideoPreview();
+                document.getElementById('video-title-count').textContent = '0/150 символов';
+                document.getElementById('video-desc-count').textContent = '0/2000 символов';
+            }
+        }
+
+        // ========== ОБРАБОТКА ФОРМЫ НОВОСТЕЙ ==========
+        document.getElementById('add-news-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submit-btn');
+            const originalText = submitBtn.innerHTML;
+            
+            try {
+                submitBtn.innerHTML = '⏳ Загрузка...';
+                submitBtn.disabled = true;
+                
+                const formData = new FormData(this);
+                
+                const response = await fetch('/api/news', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('✅ Новость успешно добавлена!');
+                    this.reset();
+                    clearMediaPreview();
+                    document.getElementById('title-count').textContent = '0/200 символов';
+                    document.getElementById('content-count').textContent = '0/10000 символов';
+                    loadAdminNews();
+                    loadStats();
+                } else {
+                    alert(`❌ Ошибка: ${result.error || 'Неизвестная ошибка'}`);
+                }
+            } catch (error) {
+                console.error('Ошибка добавления новости:', error);
+                alert('❌ Ошибка при добавлении новости. Проверьте подключение.');
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // ========== ОБРАБОТКА ФОРМЫ ВИДЕО ==========
+        document.getElementById('add-video-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('video-submit-btn');
+            const originalText = submitBtn.innerHTML;
+            
+            try {
+                submitBtn.innerHTML = '⏳ Загрузка...';
+                submitBtn.disabled = true;
+                
+                const formData = new FormData(this);
+                const videoFile = document.getElementById('video-file').files[0];
+                
+                if (!videoFile) {
+                    alert('❌ Выберите видеофайл');
+                    return;
+                }
+                
+                // Проверка размера файла
+                if (videoFile.size > 100 * 1024 * 1024) {
+                    alert('❌ Файл слишком большой. Максимальный размер: 100MB');
+                    return;
+                }
+                
+                const response = await fetch('/api/videos', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('✅ Видео успешно загружено!');
+                    this.reset();
+                    clearVideoPreview();
+                    document.getElementById('video-title-count').textContent = '0/150 символов';
+                    document.getElementById('video-desc-count').textContent = '0/2000 символов';
+                    loadAdminVideos();
+                    loadStats();
+                } else {
+                    alert(`❌ Ошибка: ${result.error || 'Неизвестная ошибка'}`);
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки видео:', error);
+                alert('❌ Ошибка при загрузке видео. Проверьте подключение.');
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // ========== УПРАВЛЕНИЕ НОВОСТЯМИ ==========
+        async function loadAdminNews() {
+            try {
+                const container = document.getElementById('admin-news-container');
+                container.innerHTML = '<div class="loading">Загрузка новостей...</div>';
+                
+                const response = await fetch('/api/news');
+                const news = await response.json();
+                
+                allNews = news;
+                document.getElementById('news-total').textContent = news.length;
+                
+                if (news.length === 0) {
+                    container.innerHTML = '<div class="no-news">📭 Нет новостей</div>';
+                    return;
+                }
+                
+                displayNewsPage();
+                
+            } catch (error) {
+                console.error('Ошибка загрузки новостей:', error);
+                document.getElementById('admin-news-container').innerHTML = `
+                    <div class="error">
+                        ❌ Ошибка загрузки новостей
+                        <button class="btn" onclick="loadAdminNews()">🔄 Повторить</button>
+                    </div>
+                `;
+            }
+        }
+
+        function displayNewsPage() {
+            const start = (currentNewsPage - 1) * newsPerPage;
+            const end = start + newsPerPage;
+            const pageNews = allNews.slice(start, end);
+            
+            const container = document.getElementById('admin-news-container');
+            container.innerHTML = '';
+            
+            pageNews.forEach(item => {
+                const date = new Date(item.created_at);
+                const formattedDate = date.toLocaleDateString('ru-RU', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                const newsItem = `
+                    <div class="admin-news-item" data-id="${item.id}">
+                        <div class="news-header">
+                            <h4>${item.title}</h4>
+                            <div class="news-actions">
+                                <button class="btn btn-small" onclick="editNews('${item.id}')">
+                                    ✏️ Редактировать
+                                </button>
+                                <button class="btn btn-small delete-btn" 
+                                        onclick="deleteNews('${item.id}')">
+                                    🗑️ Удалить
+                                </button>
+                            </div>
+                        </div>
+                        <div class="news-meta">
+                            <span class="author">👤 ${item.author}</span>
+                            <span class="date">📅 ${formattedDate}</span>
+                            <span class="views">👁️ ${item.views || 0}</span>
+                        </div>
+                        ${item.media_url ? `
+                            <div class="news-media-preview">
+                                ${item.media_type === 'images' ? 
+                                    `<img src="${item.media_url}" alt="Превью" style="max-width: 200px;">` : 
+                                    item.media_type === 'videos' ? 
+                                    `<div class="video-icon">🎬 Видео</div>` :
+                                    `<div class="audio-icon">🎵 Аудио</div>`}
+                            </div>` : ''}
+                        <div class="news-content-preview">${item.content.substring(0, 200)}${item.content.length > 200 ? '...' : ''}</div>
+                    </div>
+                `;
+                container.innerHTML += newsItem;
+            });
+            
+            // Пагинация
+            const totalPages = Math.ceil(allNews.length / newsPerPage);
+            const pagination = document.getElementById('news-pagination');
+            
+            if (totalPages > 1) {
+                pagination.classList.remove('hidden');
+                document.getElementById('page-info').textContent = 
+                    `Страница ${currentNewsPage} из ${totalPages}`;
+            } else {
+                pagination.classList.add('hidden');
+            }
+        }
+
+        function prevPage() {
+            if (currentNewsPage > 1) {
+                currentNewsPage--;
+                displayNewsPage();
+            }
+        }
+
+        function nextPage() {
+            const totalPages = Math.ceil(allNews.length / newsPerPage);
+            if (currentNewsPage < totalPages) {
+                currentNewsPage++;
+                displayNewsPage();
+            }
+        }
+
+        function searchNews() {
+            const searchTerm = document.getElementById('news-search').value.toLowerCase();
+            
+            if (!searchTerm) {
+                displayNewsPage();
+                return;
+            }
+            
+            const filteredNews = allNews.filter(item => 
+                item.title.toLowerCase().includes(searchTerm) ||
+                item.content.toLowerCase().includes(searchTerm) ||
+                item.author.toLowerCase().includes(searchTerm)
+            );
+            
+            const container = document.getElementById('admin-news-container');
+            container.innerHTML = '';
+            
+            if (filteredNews.length === 0) {
+                container.innerHTML = '<div class="no-news">🔍 Новости не найдены</div>';
+                return;
+            }
+            
+            filteredNews.forEach(item => {
+                // Аналогичный код отображения как в displayNewsPage
+                const newsItem = `
+                    <div class="admin-news-item" data-id="${item.id}">
+                        <div class="news-header">
+                            <h4>${item.title}</h4>
+                            <div class="news-actions">
+                                <button class="btn btn-small delete-btn" 
+                                        onclick="deleteNews('${item.id}')">
+                                    🗑️ Удалить
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += newsItem;
+            });
+        }
+
+        function refreshNews() {
+            currentNewsPage = 1;
+            loadAdminNews();
+        }
+
+        async function deleteNews(id) {
+            if (!confirm('❓ Вы уверены, что хотите удалить эту новость? Это действие необратимо.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/news/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('✅ Новость успешно удалена!');
+                    loadAdminNews();
+                    loadStats();
+                } else {
+                    alert(`❌ Ошибка: ${result.error}`);
+                }
+            } catch (error) {
+                console.error('Ошибка удаления новости:', error);
+                alert('❌ Ошибка при удалении новости');
+            }
+        }
+
+        function editNews(id) {
+            alert('Функция редактирования в разработке. Пока используйте удаление и создание заново.');
+        }
+
+        // ========== УПРАВЛЕНИЕ ВИДЕО ==========
+        async function loadAdminVideos() {
+            try {
+                const container = document.getElementById('admin-videos-container');
+                container.innerHTML = '<div class="loading">Загрузка видео...</div>';
+                
+                const response = await fetch('/api/videos');
+                const videos = await response.json();
+                
+                allVideos = videos;
+                document.getElementById('videos-total').textContent = videos.length;
+                
+                if (videos.length === 0) {
+                    container.innerHTML = '<div class="no-news">🎬 Нет видео</div>';
+                    return;
+                }
+                
+                container.innerHTML = '';
+                
+                videos.forEach(item => {
+                    const date = new Date(item.created_at);
+                    const formattedDate = date.toLocaleDateString('ru-RU', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric'
+                    });
+                    
+                    const videoItem = `
+                        <div class="admin-video-item" data-id="${item.id}">
+                            <div class="video-header">
+                                <h4>${item.title}</h4>
+                                <div class="video-actions">
+                                    <button class="btn btn-small" onclick="playVideo('${item.video_url}')">
+                                        ▶️ Воспроизвести
+                                    </button>
+                                    <button class="btn btn-small delete-btn" 
+                                            onclick="deleteVideo('${item.id}')">
+                                        🗑️ Удалить
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="video-meta">
+                                <span class="author">👤 ${item.author}</span>
+                                <span class="date">📅 ${formattedDate}</span>
+                                <span class="views">👁️ ${item.views || 0}</span>
+                                <span class="size">💾 ${item.file_size || 'N/A'}</span>
+                            </div>
+                            ${item.description ? `
+                                <div class="video-description">
+                                    ${item.description.substring(0, 100)}${item.description.length > 100 ? '...' : ''}
+                                </div>` : ''}
+                        </div>
+                    `;
+                    container.innerHTML += videoItem;
+                });
+                
+            } catch (error) {
+                console.error('Ошибка загрузки видео:', error);
+                document.getElementById('admin-videos-container').innerHTML = `
+                    <div class="error">
+                        ❌ Ошибка загрузки видео
+                        <button class="btn" onclick="loadAdminVideos()">🔄 Повторить</button>
+                    </div>
+                `;
+            }
+        }
+
+        function searchVideos() {
+            const searchTerm = document.getElementById('videos-search').value.toLowerCase();
+            
+            if (!searchTerm) {
+                loadAdminVideos();
+                return;
+            }
+            
+            const filteredVideos = allVideos.filter(item => 
+                item.title.toLowerCase().includes(searchTerm) ||
+                (item.description && item.description.toLowerCase().includes(searchTerm)) ||
+                item.author.toLowerCase().includes(searchTerm)
+            );
+            
+            const container = document.getElementById('admin-videos-container');
+            container.innerHTML = '';
+            
+            if (filteredVideos.length === 0) {
+                container.innerHTML = '<div class="no-news">🔍 Видео не найдены</div>';
+                return;
+            }
+            
+            filteredVideos.forEach(item => {
+                const videoItem = `
+                    <div class="admin-video-item" data-id="${item.id}">
+                        <h4>${item.title}</h4>
+                        <div class="video-actions">
+                            <button class="btn btn-small delete-btn" 
+                                    onclick="deleteVideo('${item.id}')">
+                                🗑️ Удалить
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += videoItem;
+            });
+        }
+
+        function refreshVideos() {
+            loadAdminVideos();
+        }
+
+        async function deleteVideo(id) {
+            if (!confirm('❓ Вы уверены, что хотите удалить это видео? Это действие необратимо.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/videos/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('✅ Видео успешно удалено!');
+                    loadAdminVideos();
+                    loadStats();
+                } else {
+                    alert(`❌ Ошибка: ${result.error}`);
+                }
+            } catch (error) {
+                console.error('Ошибка удаления видео:', error);
+                alert('❌ Ошибка при удалении видео');
+            }
+        }
+
+        function playVideo(url) {
+            window.open(url, '_blank');
+        }
+
+        // ========== УПРАВЛЕНИЕ ФАЙЛАМИ ==========
+        async function loadFilesStats() {
+            try {
+                document.getElementById('files-stats').innerHTML = `
+                    <div class="stats-mini">
+                        <div class="stat-mini">
+                            <span>📷 Изображений: <strong>0</strong></span>
+                        </div>
+                        <div class="stat-mini">
+                            <span>🎬 Видео: <strong>${allVideos.length}</strong></span>
+                        </div>
+                        <div class="stat-mini">
+                            <span>💾 Общий размер: <strong>${calculateTotalSize([], allVideos)}</strong></span>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Ошибка загрузки статистики файлов:', error);
+            }
+        }
+
+        // ========== НАСТРОЙКИ ==========
+        function loadSettings() {
+            // Загружаем сохраненные настройки из localStorage
+            const weatherKey = localStorage.getItem('weather_api_key') || '';
+            const maxFileSize = localStorage.getItem('max_file_size') || '100';
+            const newsPerPage = localStorage.getItem('news_per_page') || '10';
+            
+            document.getElementById('weather-api-key').value = weatherKey;
+            document.getElementById('max-file-size').value = maxFileSize;
+            document.getElementById('news-per-page').value = newsPerPage;
+        }
+
+        function saveApiKey() {
+            const apiKey = document.getElementById('weather-api-key').value;
+            localStorage.setItem('weather_api_key', apiKey);
+            alert('✅ Ключ сохранен в локальном хранилище');
+        }
+
+        function saveSettings() {
+            const maxFileSize = document.getElementById('max-file-size').value;
+            const newsPerPage = document.getElementById('news-per-page').value;
+            
+            localStorage.setItem('max_file_size', maxFileSize);
+            localStorage.setItem('news_per_page', newsPerPage);
+            
+            alert('✅ Настройки сохранены');
+        }
+
+        function clearCache() {
+            if (confirm('Очистить кеш браузера?')) {
+                localStorage.clear();
+                sessionStorage.clear();
+                alert('✅ Кеш очищен');
+            }
+        }
+
+        function backupData() {
+            alert('Функция бэкапа в разработке');
+        }
+
+        function resetSystem() {
+            if (confirm('⚠️ ВНИМАНИЕ! Это сбросит все данные системы. Вы уверены?')) {
+                if (confirm('‼️ ТОЧНО УВЕРЕНЫ? Все новости и видео будут удалены!')) {
+                    alert('Функция сброса системы в разработке (требуется подтверждение сервера)');
+                }
+            }
+        }
+
+        // ========== СИСТЕМА ==========
+        function updateSessionTimer() {
+            const elapsed = Date.now() - sessionStartTime;
+            const minutes = Math.floor(elapsed / 60000);
+            const seconds = Math.floor((elapsed % 60000) / 1000);
+            
+            document.getElementById('session-timer').textContent = 
+                `Сессия активна: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        async function checkServerStatus() {
+            try {
+                const response = await fetch('/health');
+                const statusElement = document.getElementById('admin-server-status');
+                
+                if (response.ok) {
+                    statusElement.innerHTML = '🟢 Онлайн';
+                    statusElement.style.color = '#059669';
+                } else {
+                    statusElement.innerHTML = '🟡 Проблемы';
+                    statusElement.style.color = '#d97706';
+                }
+            } catch (error) {
+                document.getElementById('admin-server-status').innerHTML = '🔴 Офлайн';
+                document.getElementById('admin-server-status').style.color = '#dc2626';
+            }
+        }
+
+        function updateLastUpdateTime() {
+            const now = new Date();
+            document.getElementById('last-update').textContent = 
+                now.toLocaleTimeString('ru-RU');
+        }
+
+        function logout() {
+            if (confirm('Выйти из админ панели?')) {
+                localStorage.removeItem('admin_session');
+                window.location.href = 'index.html';
+            }
+        }
+
+        // ========== ИНИЦИАЛИЗАЦИЯ ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            // Проверяем авторизацию (упрощенная версия)
+            if (!localStorage.getItem('admin_session')) {
+                const password = prompt('🔐 Введите пароль для доступа к админ панели:');
+                if (password === 'Радостев_лох') {
+                    localStorage.setItem('admin_session', 'true');
+                } else {
+                    alert('❌ Неверный пароль');
+                    window.location.href = 'index.html';
+                    return;
+                }
+            }
+            
+            // Настройка
+            setupFormCounters();
+            loadStats();
+            loadAdminNews();
+            checkServerStatus();
+            updateLastUpdateTime();
+            
+            // Таймеры
+            setInterval(updateSessionTimer, 1000);
+            setInterval(checkServerStatus, 30000);
+            setInterval(updateLastUpdateTime, 60000);
+            
+            // Версия системы
+            document.getElementById('system-version').textContent = '1.0.0';
+        });
+
+        // ========== ОБРАБОТКА ОШИБОК ==========
+        window.addEventListener('error', function(e) {
+            console.error('Админ панель - ошибка:', e.error);
+        });
+
+        window.addEventListener('offline', function() {
+            document.getElementById('admin-server-status').innerHTML = '🌐 Офлайн';
+            document.getElementById('admin-server-status').style.color = '#6b7280';
+        });
+    </script>
+
+    <style>
+        /* ДОПОЛНИТЕЛЬНЫЕ СТИЛИ ДЛЯ АДМИНКИ */
+        .admin-banner {
+            background: linear-gradient(135deg, #424242, #2d3748);
+            color: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .banner-content h2 {
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+
+        .banner-content p {
+            opacity: 0.8;
+            margin-bottom: 1.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-radius: var(--border-radius-sm);
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-item .stat-number {
+            display: block;
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-item .stat-label {
+            font-size: 0.875rem;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group.half-width {
+            flex: 1;
+        }
+
+        .form-hint {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .media-preview {
+            background: var(--bg-secondary);
+            border: 2px dashed var(--border-color);
+            border-radius: var(--border-radius-sm);
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .media-preview.hidden {
+            display: none;
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        #preview-content img {
+            max-width: 200px;
+            max-height: 150px;
+            border-radius: var(--border-radius-sm);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .file-info {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .file-info span {
+            display: block;
+            margin-top: 0.25rem;
+        }
+
+        .video-icon, .audio-icon {
+            font-size: 2rem;
+            text-align: center;
+            margin: 1rem 0;
+        }
+
+        .video-icon-large {
+            font-size: 4rem;
+            text-align: center;
+            margin: 1rem 0;
+        }
+
+        .video-details {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary), var(--secondary-dark));
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, var(--secondary-light), var(--secondary));
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.75rem;
+        }
+
+        .content-list {
+            margin-top: 3rem;
+        }
+
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .list-actions {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .list-actions input {
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .admin-news-item, .admin-video-item {
+            background: var(--bg-card);
+            border-radius: var(--border-radius-sm);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid var(--border-color);
+            transition: all var(--transition-fast);
+        }
+
+        .admin-news-item:hover, .admin-video-item:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow);
+        }
+
+        .news-media-preview {
+            margin: 1rem 0;
+        }
+
+        .news-content-preview {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            line-height: 1.5;
+            margin-top: 0.5rem;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 2rem;
+            margin-top: 2rem;
+            padding: 1rem;
+        }
+
+        .pagination.hidden {
+            display: none;
+        }
+
+        .page-btn {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .page-btn:hover {
+            background: var(--bg-hover);
+            border-color: var(--primary);
+        }
+
+        #page-info {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .files-info {
+            margin-bottom: 2rem;
+        }
+
+        .stats-mini {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .stat-mini {
+            padding: 0.5rem;
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius-sm);
+        }
+
+        .settings-section {
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .settings-section:last-child {
+            border-bottom: none;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        /* АДАПТИВНОСТЬ */
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .list-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .list-actions {
+                flex-direction: column;
+            }
+            
+            .list-actions input {
+                width: 100%;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .action-buttons .btn {
+                width: 100%;
+            }
+            
+            .pagination {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</body>
+</html>

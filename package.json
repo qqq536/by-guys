@@ -1,0 +1,48 @@
+{
+  "name": "by-guys-website",
+  "version": "1.0.0",
+  "description": "Официальный сайт компании By Guys",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "setup": "node setup.js",
+    "test": "echo \"Тесты не требуются\" && exit 0"
+  },
+  "keywords": [
+    "by-guys",
+    "игры",
+    "разработка",
+    "студия"
+  ],
+  "author": "Киямов Даниэль <разработка@byguys.ru>",
+  "license": "PROPRIETARY",
+  "contributors": [
+    "Розевакин Даниил <основатель@byguys.ru>",
+    "Тутынин Влад <основатель@byguys.ru>",
+    "Киршин Георгий <геймдев@byguys.ru>",
+    "Новоструев Марк <креатив@byguys.ru>"
+  ],
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "multer": "^1.4.5-lts.1",
+    "axios": "^1.6.0",
+    "helmet": "^7.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "engines": {
+    "node": ">=14.0.0",
+    "npm": ">=6.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/byguys/website.git"
+  },
+  "bugs": {
+    "url": "https://github.com/byguys/website/issues"
+  },
+  "homepage": "https://byguys.ru"
+}

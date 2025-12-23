@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Видео By Guys - официальные видео, разработка игр и проектов">
+    <title>Видео - By Guys</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
+</head>
+<body>
+    <!-- ШАПКА -->
+    <header>
+        <div class="header-content">
+            <h1>🎬 Видео By Guys</h1>
+            <nav>
+                <a href="index.html">🏠 Главная</a>
+                <a href="admin.html">🔐 Кабинет автора</a>
+                <a href="счётчик.html">🎉 Счётчик праздников</a>
+                <a href="weather.html">🌤️ Погода</a>
+                <a href="videos.html" class="active">🎬 Видео</a>
+                <a href="о%20компании%20и%20проекте.html">🏢 О компании</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ОСНОВНОЙ КОНТЕНТ -->
+    <main>
+        <!-- ЗАГОЛОВОК -->
+        <div class="page-header videos-header">
+            <div class="header-content">
+                <h2>🎥 Официальные видео By Guys</h2>
+                <p>Смотрите последние видео о разработке игр, анонсы проектов и записи стримов</p>
+                <div class="header-stats">
+                    <div class="stat">
+                        <span class="stat-label">Всего видео:</span>
+                        <span class="stat-value" id="total-videos">0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Общее время:</span>
+                        <span class="stat-value" id="total-duration">0 мин</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Всего просмотров:</span>
+                        <span class="stat-value" id="total-views">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ФИЛЬТРЫ И ПОИСК -->
+        <div class="videos-controls">
+            <div class="controls-container">
+                <div class="search-box">
+                    <input type="text" 
+                           id="video-search" 
+                           placeholder="🔍 Поиск видео..." 
+                           oninput="searchVideos()">
+                    <button class="btn btn-small" onclick="clearSearch()">🗑️</button>
+                </div>
+                
+                <div class="filter-controls">
+                    <div class="filter-group">
+                        <label for="sort-by">Сортировка:</label>
+                        <select id="sort-by" onchange="sortVideos()">
+                            <option value="newest">Сначала новые</option>
+                            <option value="oldest">Сначала старые</option>
+                            <option value="views">По просмотрам</option>
+                            <option value="title">По названию</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="category-filter">Категория:</label>
+                        <select id="category-filter" onchange="filterByCategory()">
+                            <option value="all">Все видео</option>
+                            <option value="game-dev">Разработка игр</option>
+                            <option value="announcements">Анонсы</option>
+                            <option value="tutorials">Обучение</option>
+                            <option value="streams">Стримы</option>
+                            <option value="other">Другое</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn" onclick="refreshVideos()">
+                        🔄 Обновить
+                    </button>
+                    
+                    <button class="btn" onclick="uploadVideoModal()" id="upload-btn">
+                        📤 Загрузить видео
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- КОНТЕЙНЕР ВИДЕО -->
+        <div id="videos-container" class="videos-grid">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Загрузка видео...</p>
+            </div>
+        </div>
+
+        <!-- ПАГИНАЦИЯ -->
+        <div class="pagination" id="pagination">
+            <button class="page-btn" onclick="prevPage()" id="prev-btn" disabled>
+                ← Назад
+            </button>
+            
+            <div class="page-numbers" id="page-numbers">
+                <!-- Заполняется JavaScript -->
+            </div>
+            
+            <button class="page-btn" onclick="nextPage()" id="next-btn" disabled>
+                Вперёд →
+            </button>
+        </div>
+
+        <!-- СТАТИСТИКА -->
+        <div class="videos-stats">
+            <div class="stats-card">
+                <h3>📊 Статистика видео</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-icon">🎬</div>
+                        <div class="stat-content">
+                            <span class="stat-number" id="stats-total">0</span>
+                            <span class="stat-label">Всего видео</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-item">
+                        <div class="stat-icon">👁️</div>
+                        <div class="stat-content">
+                            <span class="stat-number" id="stats-views">0</span>
+                            <span class="stat-label">Всего просмотров</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-item">
+                        <div class="stat-icon">❤️</div>
+                        <div class="stat-content">
+                            <span class="stat-number" id="stats-likes">0</span>
+                            <span class="stat-label">Лайков</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-item">
+                        <div class="stat-icon">📅</div>
+                        <div class="stat-content">
+                            <span class="stat-number" id="stats-oldest">0</span>
+                            <span class="stat-label">Дней с первого видео</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- КАТЕГОРИИ -->
+        <div class="video-categories">
+            <h3>📂 Категории видео</h3>
+            <div class="categories-grid">
+                <div class="category-card" onclick="filterByCategory('game-dev')">
+                    <div class="category-icon">🎮</div>
+                    <h4>Разработка игр</h4>
+                    <p>Процесс создания наших игровых проектов</p>
+                    <span class="category-count" id="count-game-dev">0 видео</span>
+                </div>
+                
+                <div class="category-card" onclick="filterByCategory('announcements')">
+                    <div class="category-icon">📢</div>
+                    <h4>Анонсы</h4>
+                    <p>Официальные анонсы и новости проектов</p>
+                    <span class="category-count" id="count-announcements">0 видео</span>
+                </div>
+                
+                <div class="category-card" onclick="filterByCategory('tutorials')">
+                    <div class="category-icon">🎓</div>
+                    <h4>Обучение</h4>
+                    <p>Туториалы и обучающие материалы</p>
+                    <span class="category-count" id="count-tutorials">0 видео</span>
+                </div>
+                
+                <div class="category-card" onclick="filterByCategory('streams')">
+                    <div class="category-icon">📡</div>
+                    <h4>Стримы</h4>
+                    <p>Записи прямых эфиров и стримов</p>
+                    <span class="category-count" id="count-streams">0 видео</span>
+                </div>
+                
+                <div class="category-card" onclick="filterByCategory('other')">
+                    <div class="category-icon">📹</div>
+                    <h4>Другое</h4>
+                    <p>Различные видео и дополнительные материалы</p>
+                    <span class="category-count" id="count-other">0 видео</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- РЕКОМЕНДАЦИИ -->
+        <div class="video-recommendations">
+            <h3>🔥 Рекомендуем к просмотру</h3>
+            <div class="recommendations-slider" id="recommendations-slider">
+                <!-- Заполняется JavaScript -->
+            </div>
+        </div>
+    </main>
+
+    <!-- ФУТЕР -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>🎬 Видео архив</h4>
+                <p>Официальные видео компании By Guys</p>
+                <p>Все видео защищены авторским правом</p>
+                <div class="video-formats">
+                    <span class="format-badge">MP4</span>
+                    <span class="format-badge">WebM</span>
+                    <span class="format-badge">HD</span>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+                <h4>📱 Смотрите также</h4>
+                <div class="social-links">
+                    
+                    <a href="#" class="social-link" onclick="openYouTube()">
+                        <span class="social-icon">▶️</span>
+                        <span>YouTube канал</span>
+                    </a>
+                  
+                    <a href="#" class="social-link" onclick="openVK()">
+                        <span class="social-icon">👥</span>
+                        <span>VK группа</span>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+                <h4>🔧 Техподдержка</h4>
+                <p>Проблемы с воспроизведением видео?</p>
+                <button class="btn btn-small" onclick="reportVideoIssue()">
+                    📝 Сообщить о проблеме
+                </button>
+                <button class="btn btn-small" onclick="clearVideoCache()">
+                    🧹 Очистить кеш
+                </button>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>© 2024 By Guys | Видео архив | Все права защищены</p>
+            <p>Последнее обновление: <span id="last-update">--:--</span></p>
+        </div>
+    </footer>
+
+    <!-- МОДАЛЬНОЕ ОКНО ДЛЯ ЗАГРУЗКИ ВИДЕО -->
+    <div class="modal" id="upload-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📤 Загрузить видео</h3>
+                <button class="modal-close" onclick="closeUploadModal()">×</button>
+            </div>
+            
+            <div class="modal-body">
+                <form id="upload-video-form">
+                    <div class="form-group">
+                        <label for="modal-title">Название видео *</label>
+                        <input type="text" id="modal-title" required 
+                               placeholder="Введите название видео"
+                               maxlength="150">
+                        <div class="form-hint" id="title-counter">0/150 символов</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="modal-description">Описание</label>
+                        <textarea id="modal-description" rows="4"
+                                  placeholder="Добавьте описание видео (опционально)"
+                                  maxlength="2000"></textarea>
+                        <div class="form-hint" id="desc-counter">0/2000 символов</div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="modal-author">Автор</label>
+                            <input type="text" id="modal-author" 
+                                   value="Команда By Guys"
+                                   placeholder="Имя автора">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="modal-category">Категория</label>
+                            <select id="modal-category">
+                                <option value="game-dev">Разработка игр</option>
+                                <option value="announcements">Анонсы</option>
+                                <option value="tutorials">Обучение</option>
+                                <option value="streams">Стримы</option>
+                                <option value="other">Другое</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="modal-file">Видеофайл *</label>
+                        <input type="file" id="modal-file" accept="video/*" required
+                               onchange="previewVideoFile(event)">
+                        <div class="form-hint">Разрешены: MP4, WebM, AVI (до 100MB)</div>
+                    </div>
+                    
+                    <!-- ПРЕВЬЮ -->
+                    <div id="video-preview" class="video-preview hidden">
+                        <div class="preview-header">
+                            <span>Предпросмотр:</span>
+                            <button type="button" class="btn btn-small" onclick="clearPreview()">
+                                ✕ Удалить
+                            </button>
+                        </div>
+                        <div id="preview-content"></div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeUploadModal()">
+                            ❌ Отмена
+                        </button>
+                        <button type="submit" class="btn" id="upload-submit-btn">
+                            📤 Загрузить видео
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- СКРИПТЫ -->
+    <script>
+        // ========== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ==========
+        let allVideos = [];
+        let filteredVideos = [];
+        let currentPage = 1;
+        const videosPerPage = 9;
+        let currentCategory = 'all';
+        let currentSort = 'newest';
+
+        // ========== ЗАГРУЗКА ВИДЕО ==========
+        async function loadVideos() {
+            try {
+                const container = document.getElementById('videos-container');
+                container.innerHTML = `
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>Загрузка видео...</p>
+                    </div>
+                `;
+                
+                const response = await fetch('/api/videos');
+                
+                if (!response.ok) {
+                    throw new Error(`Ошибка сервера: ${response.status}`);
+                }
+                
+                const videos = await response.json();
+                
+                if (videos.error) {
+                    container.innerHTML = `
+                        <div class="error">
+                            ❌ Ошибка загрузки видео
+                            <button class="btn" onclick="loadVideos()">🔄 Повторить</button>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                allVideos = videos;
+                filteredVideos = [...videos];
+                
+                // Обновляем статистику
+                updateStats(videos);
+                updateCategoryCounts(videos);
+                updateRecommendations(videos);
+                
+                // Применяем текущие фильтры и сортировку
+                applyFiltersAndSort();
+                displayVideos();
+                updatePagination();
+                updateLastUpdateTime();
+                
+            } catch (error) {
+                console.error('❌ Ошибка загрузки видео:', error);
+                document.getElementById('videos-container').innerHTML = `
+                    <div class="error">
+                        ❌ Ошибка загрузки видео
+                        <p>${error.message}</p>
+                        <button class="btn" onclick="loadVideos()">🔄 Повторить попытку</button>
+                        <button class="btn" onclick="checkConnection()">🔧 Проверить подключение</button>
+                    </div>
+                `;
+            }
+        }
+
+        function displayVideos() {
+            const container = document.getElementById('videos-container');
+            
+            if (filteredVideos.length === 0) {
+                container.innerHTML = `
+                    <div class="no-videos">
+                        <div class="no-videos-icon">🎬</div>
+                        <h3>Видео не найдены</h3>
+                        <p>Попробуйте изменить фильтры или загрузить первое видео</p>
+                        <button class="btn" onclick="uploadVideoModal()">
+                            📤 Загрузить первое видео
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Рассчитываем какие видео показывать на текущей странице
+            const startIndex = (currentPage - 1) * videosPerPage;
+            const endIndex = startIndex + videosPerPage;
+            const pageVideos = filteredVideos.slice(startIndex, endIndex);
+            
+            container.innerHTML = '';
+            
+            pageVideos.forEach(video => {
+                const date = new Date(video.created_at);
+                const formattedDate = date.toLocaleDateString('ru-RU', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                });
+                
+                // Определяем иконку категории
+                const categoryIcon = getCategoryIcon(video.category);
+                const categoryName = getCategoryName(video.category);
+                
+                const videoItem = `
+                    <div class="video-item" data-id="${video.id}">
+                        <div class="video-thumbnail" onclick="playVideo('${video.id}')">
+                            ${video.thumbnail_url ? 
+                                `<img src="${video.thumbnail_url}" alt="${video.title}" loading="lazy">` :
+                                `<div class="thumbnail-placeholder">
+                                    <span class="play-icon">▶️</span>
+                                    <span class="video-icon">🎬</span>
+                                </div>`
+                            }
+                            <div class="video-overlay">
+                                <button class="play-btn" onclick="playVideo('${video.id}')">▶️</button>
+                            </div>
+                            <div class="video-duration">${video.duration || '0:00'}</div>
+                        </div>
+                        
+                        <div class="video-info">
+                            <div class="video-header">
+                                <h3 title="${video.title}">${video.title}</h3>
+                                <div class="video-actions">
+                                    <button class="action-btn" onclick="likeVideo('${video.id}')" title="Нравится">
+                                        ❤️
+                                    </button>
+                                    <button class="action-btn" onclick="shareVideo('${video.id}')" title="Поделиться">
+                                        📤
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="video-meta">
+                                <div class="meta-item">
+                                    <span class="meta-icon">👤</span>
+                                    <span class="meta-text">${video.author || 'Автор'}</span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-icon">📅</span>
+                                    <span class="meta-text">${formattedDate}</span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-icon">${categoryIcon}</span>
+                                    <span class="meta-text">${categoryName}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="video-stats">
+                                <span class="stat">
+                                    <span class="stat-icon">👁️</span>
+                                    <span class="stat-value">${video.views || 0}</span>
+                                </span>
+                                <span class="stat">
+                                    <span class="stat-icon">❤️</span>
+                                    <span class="stat-value">${video.likes || 0}</span>
+                                </span>
+                                <span class="stat">
+                                    <span class="stat-icon">💾</span>
+                                    <span class="stat-value">${video.file_size || 'N/A'}</span>
+                                </span>
+                            </div>
+                            
+                            ${video.description ? `
+                                <div class="video-description">
+                                    ${video.description.substring(0, 100)}${video.description.length > 100 ? '...' : ''}
+                                </div>
+                            ` : ''}
+                            
+                            <div class="video-footer">
+                                <button class="btn btn-small" onclick="playVideo('${video.id}')">
+                                    ▶️ Смотреть
+                                </button>
+                                <button class="btn btn-small btn-secondary" onclick="downloadVideo('${video.id}')">
+                                    💾 Скачать
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                container.innerHTML += videoItem;
+            });
+        }
+
+        // ========== ФИЛЬТРАЦИЯ И СОРТИРОВКА ==========
+        function applyFiltersAndSort() {
+            // Фильтрация по категории
+            if (currentCategory !== 'all') {
+                filteredVideos = allVideos.filter(video => 
+                    video.category === currentCategory || 
+                    (!video.category && currentCategory === 'other')
+                );
+            } else {
+                filteredVideos = [...allVideos];
+            }
+            
+            // Сортировка
+            switch(currentSort) {
+                case 'newest':
+                    filteredVideos.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+                    break;
+                case 'oldest':
+                    filteredVideos.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+                    break;
+                case 'views':
+                    filteredVideos.sort((a, b) => (b.views || 0) - (a.views || 0));
+                    break;
+                case 'title':
+                    filteredVideos.sort((a, b) => a.title.localeCompare(b.title));
+                    break;
+            }
+            
+            // Сбрасываем на первую страницу
+            currentPage = 1;
+        }
+
+        function searchVideos() {
+            const searchTerm = document.getElementById('video-search').value.toLowerCase();
+            
+            if (!searchTerm) {
+                applyFiltersAndSort();
+                displayVideos();
+                updatePagination();
+                return;
+            }
+            
+            filteredVideos = allVideos.filter(video => 
+                video.title.toLowerCase().includes(searchTerm) ||
+                (video.description && video.description.toLowerCase().includes(searchTerm)) ||
+                video.author.toLowerCase().includes(searchTerm) ||
+                (video.category && video.category.toLowerCase().includes(searchTerm))
+            );
+            
+            currentPage = 1;
+            displayVideos();
+            updatePagination();
+        }
+
+        function clearSearch() {
+            document.getElementById('video-search').value = '';
+            applyFiltersAndSort();
+            displayVideos();
+            updatePagination();
+        }
+
+        function sortVideos() {
+            currentSort = document.getElementById('sort-by').value;
+            applyFiltersAndSort();
+            displayVideos();
+            updatePagination();
+        }
+
+        function filterByCategory(category = null) {
+            if (category) {
+                currentCategory = category;
+                document.getElementById('category-filter').value = category;
+            } else {
+                currentCategory = document.getElementById('category-filter').value;
+            }
+            
+            applyFiltersAndSort();
+            displayVideos();
+            updatePagination();
+            
+            // Подсвечиваем выбранную категорию
+            document.querySelectorAll('.category-card').forEach(card => {
+                card.classList.remove('active');
+                if (card.getAttribute('onclick')?.includes(`'${currentCategory}'`)) {
+                    card.classList.add('active');
+                }
+            });
+        }
+
+        function getCategoryIcon(category) {
+            switch(category) {
+                case 'game-dev': return '🎮';
+                case 'announcements': return '📢';
+                case 'tutorials': return '🎓';
+                case 'streams': return '📡';
+                default: return '📹';
+            }
+        }
+
+        function getCategoryName(category) {
+            switch(category) {
+                case 'game-dev': return 'Разработка игр';
+                case 'announcements': return 'Анонсы';
+                case 'tutorials': return 'Обучение';
+                case 'streams': return 'Стримы';
+                default: return 'Другое';
+            }
+        }
+
+        // ========== ПАГИНАЦИЯ ==========
+        function updatePagination() {
+            const totalPages = Math.ceil(filteredVideos.length / videosPerPage);
+            const pagination = document.getElementById('pagination');
+            const pageNumbers = document.getElementById('page-numbers');
+            
+            if (totalPages <= 1) {
+                pagination.style.display = 'none';
+                return;
+            }
+            
+            pagination.style.display = 'flex';
+            
+            // Кнопки вперед/назад
+            document.getElementById('prev-btn').disabled = currentPage === 1;
+            document.getElementById('next-btn').disabled = currentPage === totalPages;
+            
+            // Номера страниц
+            let pagesHtml = '';
+            const maxVisiblePages = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+            let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+            
+            if (endPage - startPage + 1 < maxVisiblePages) {
+                startPage = Math.max(1, endPage - maxVisiblePages + 1);
+            }
+            
+            if (startPage > 1) {
+                pagesHtml += `<span class="page-dots">...</span>`;
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                pagesHtml += `
+                    <button class="page-number ${i === currentPage ? 'active' : ''}" 
+                            onclick="goToPage(${i})">
+                        ${i}
+                    </button>
+                `;
+            }
+            
+            if (endPage < totalPages) {
+                pagesHtml += `<span class="page-dots">...</span>`;
+            }
+            
+            pageNumbers.innerHTML = pagesHtml;
+        }
+
+        function goToPage(page) {
+            if (page < 1 || page > Math.ceil(filteredVideos.length / videosPerPage)) {
+                return;
+            }
+            
+            currentPage = page;
+            displayVideos();
+            updatePagination();
+            
+            // Прокрутка к началу контейнера с видео
+            document.getElementById('videos-container').scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'start' 
+            });
+        }
+
+        function prevPage() {
+            if (currentPage > 1) {
+                goToPage(currentPage - 1);
+            }
+        }
+
+        function nextPage() {
+            const totalPages = Math.ceil(filteredVideos.length / videosPerPage);
+            if (currentPage < totalPages) {
+                goToPage(currentPage + 1);
+            }
+        }
+
+        // ========== СТАТИСТИКА ==========
+        function updateStats(videos) {
+            const totalVideos = videos.length;
+            const totalViews = videos.reduce((sum, video) => sum + (video.views || 0), 0);
+            const totalLikes = videos.reduce((sum, video) => sum + (video.likes || 0), 0);
+            const totalDuration = videos.reduce((sum, video) => {
+                if (video.duration) {
+                    const [min, sec] = video.duration.split(':').map(Number);
+                    return sum + (min * 60 + (sec || 0));
+                }
+                return sum;
+            }, 0);
+            
+            const minutes = Math.floor(totalDuration / 60);
+            
+            // Общая статистика
+            document.getElementById('total-videos').textContent = totalVideos;
+            document.getElementById('total-views').textContent = totalViews;
+            document.getElementById('total-duration').textContent = `${minutes} мин`;
+            
+            // Статистика в карточке
+            document.getElementById('stats-total').textContent = totalVideos;
+            document.getElementById('stats-views').textContent = totalViews;
+            document.getElementById('stats-likes').textContent = totalLikes;
+            
+            // Дней с первого видео
+            if (videos.length > 0) {
+                const dates = videos.map(v => new Date(v.created_at));
+                const oldestDate = new Date(Math.min(...dates));
+                const today = new Date();
+                const daysSince = Math.floor((today - oldestDate) / (1000 * 60 * 60 * 24));
+                document.getElementById('stats-oldest').textContent = daysSince;
+            }
+        }
+
+        function updateCategoryCounts(videos) {
+            const counts = {
+                'game-dev': 0,
+                'announcements': 0,
+                'tutorials': 0,
+                'streams': 0,
+                'other': 0
+            };
+            
+            videos.forEach(video => {
+                const category = video.category || 'other';
+                counts[category] = (counts[category] || 0) + 1;
+            });
+            
+            // Обновляем счетчики в карточках категорий
+            document.getElementById('count-game-dev').textContent = `${counts['game-dev']} видео`;
+            document.getElementById('count-announcements').textContent = `${counts['announcements']} видео`;
+            document.getElementById('count-tutorials').textContent = `${counts['tutorials']} видео`;
+            document.getElementById('count-streams').textContent = `${counts['streams']} видео`;
+            document.getElementById('count-other').textContent = `${counts['other']} видео`;
+        }
+
+        function updateRecommendations(videos) {
+            // Выбираем 3 самых популярных видео для рекомендаций
+            const recommendations = [...videos]
+                .sort((a, b) => (b.views || 0) - (a.views || 0))
+                .slice(0, 3);
+            
+            const slider = document.getElementById('recommendations-slider');
+            
+            if (recommendations.length === 0) {
+                slider.innerHTML = `
+                    <div class="no-recommendations">
+                        <p>Пока нет видео для рекомендаций</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            slider.innerHTML = '';
+            
+            recommendations.forEach(video => {
+                const recommendation = `
+                    <div class="recommendation-card" onclick="playVideo('${video.id}')">
+                        <div class="rec-thumbnail">
+                            ${video.thumbnail_url ? 
+                                `<img src="${video.thumbnail_url}" alt="${video.title}">` :
+                                `<div class="rec-placeholder">🎬</div>`
+                            }
+                            <div class="rec-overlay">
+                                <span class="rec-play">▶️</span>
+                            </div>
+                        </div>
+                        <div class="rec-content">
+                            <h4>${video.title}</h4>
+                            <div class="rec-meta">
+                                <span class="rec-views">👁️ ${video.views || 0}</span>
+                                <span class="rec-duration">${video.duration || '0:00'}</span>
+                            </div>
+                            <p class="rec-description">
+                                ${video.description ? video.description.substring(0, 80) + (video.description.length > 80 ? '...' : '') : 'Без описания'}
+                            </p>
+                        </div>
+                    </div>
+                `;
+                
+                slider.innerHTML += recommendation;
+            });
+        }
+
+        // ========== ВОСПРОИЗВЕДЕНИЕ ВИДЕО ==========
+        function playVideo(videoId) {
+            const video = allVideos.find(v => v.id === videoId);
+            if (!video || !video.video_url) return;
+            
+            // Открываем видео в новом окне/вкладке
+            window.open(video.video_url, '_blank');
+            
+            // Увеличиваем счетчик просмотров
+            incrementViewCount(videoId);
+        }
+
+        async function incrementViewCount(videoId) {
+            try {
+                const response = await fetch(`/api/videos/${videoId}/view`, {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    // Обновляем локальные данные
+                    const video = allVideos.find(v => v.id === videoId);
+                    if (video) {
+                        video.views = (video.views || 0) + 1;
+                        updateStats(allVideos);
+                    }
+                }
+            } catch (error) {
+                console.error('Ошибка обновления просмотров:', error);
+            }
+        }
+
+        function likeVideo(videoId) {
+            const video = allVideos.find(v => v.id === videoId);
+            if (!video) return;
+            
+            // Локальное обновление лайков
+            video.likes = (video.likes || 0) + 1;
+            
+            // Обновляем отображение
+            const videoElement = document.querySelector(`[data-id="${videoId}"]`);
+            if (videoElement) {
+                const likesElement = videoElement.querySelector('.stat-value:nth-child(2)');
+                if (likesElement) {
+                    likesElement.textContent = video.likes;
+                }
+            }
+            
+            updateStats(allVideos);
+            
+            // Сохраняем в localStorage
+            const likedVideos = JSON.parse(localStorage.getItem('liked_videos') || '[]');
+            if (!likedVideos.includes(videoId)) {
+                likedVideos.push(videoId);
+                localStorage.setItem('liked_videos', JSON.stringify(likedVideos));
+            }
+        }
+
+        function shareVideo(videoId) {
+            const video = allVideos.find(v => v.id === videoId);
+            if (!video) return;
+            
+            const shareText = `Смотрите видео от By Guys: "${video.title}"`;
+            const shareUrl = window.location.origin + window.location.pathname + `?video=${videoId}`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: video.title,
+                    text: video.description || shareText,
+                    url: shareUrl
+                });
+            } else {
+                navigator.clipboard.writeText(`${shareText}\n\n${shareUrl}`)
+                    .then(() => alert('📋 Ссылка скопирована в буфер обмена!'))
+                    .catch(() => prompt('Скопируйте ссылку:', `${shareText}\n\n${shareUrl}`));
+            }
+        }
+
+        function downloadVideo(videoId) {
+            const video = allVideos.find(v => v.id === videoId);
+            if (!video || !video.video_url) return;
+            
+            const link = document.createElement('a');
+            link.href = video.video_url;
+            link.download = video.title.replace(/[^a-z0-9]/gi, '_') + '.mp4';
+            link.click();
+        }
+
+        // ========== ЗАГРУЗКА ВИДЕО ==========
+        function uploadVideoModal() {
+            const modal = document.getElementById('upload-modal');
+            modal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeUploadModal() {
+            const modal = document.getElementById('upload-modal');
+            modal.style.display = 'none';
+            document.body.style.overflow = '';
+            
+            // Очищаем форму
+            document.getElementById('upload-video-form').reset();
+            clearPreview();
+        }
+
+        function previewVideoFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const preview = document.getElementById('video-preview');
+            const previewContent = document.getElementById('preview-content');
+            
+            preview.classList.remove('hidden');
+            
+            // Проверка размера файла
+            const fileSizeMB = file.size / (1024 * 1024);
+            if (fileSizeMB > 100) {
+                previewContent.innerHTML = `
+                    <div class="preview-error">
+                        ❌ Файл слишком большой (${fileSizeMB.toFixed(2)} MB)
+                        <p>Максимальный размер: 100MB</p>
+                    </div>
+                `;
+                document.getElementById('modal-file').value = '';
+                return;
+            }
+            
+            // Создаем превью
+            if (file.type.startsWith('video/')) {
+                const url = URL.createObjectURL(file);
+                
+                previewContent.innerHTML = `
+                    <div class="preview-video">
+                        <video controls>
+                            <source src="${url}" type="${file.type}">
+                            Ваш браузер не поддерживает видео.
+                        </video>
+                        <div class="file-info">
+                            <strong>${file.name}</strong>
+                            <span>${fileSizeMB.toFixed(2)} MB</span>
+                            <span>${file.type}</span>
+                        </div>
+                    </div>
+                `;
+                
+                // Освобождаем URL после загрузки
+                const video = previewContent.querySelector('video');
+                video.onloadedmetadata = function() {
+                    URL.revokeObjectURL(url);
+                };
+            }
+        }
+
+        function clearPreview() {
+            document.getElementById('video-preview').classList.add('hidden');
+            document.getElementById('preview-content').innerHTML = '';
+            document.getElementById('modal-file').value = '';
+        }
+
+        document.getElementById('upload-video-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('upload-submit-btn');
+            const originalText = submitBtn.innerHTML;
+            
+            try {
+                submitBtn.innerHTML = '⏳ Загрузка...';
+                submitBtn.disabled = true;
+                
+                const formData = new FormData();
+                formData.append('title', document.getElementById('modal-title').value);
+                formData.append('description', document.getElementById('modal-description').value);
+                formData.append('author', document.getElementById('modal-author').value);
+                formData.append('category', document.getElementById('modal-category').value);
+                
+                const videoFile = document.getElementById('modal-file').files[0];
+                if (!videoFile) {
+                    alert('❌ Выберите видеофайл');
+                    return;
+                }
+                
+                formData.append('video', videoFile);
+                
+                const response = await fetch('/api/videos', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('✅ Видео успешно загружено!');
+                    closeUploadModal();
+                    loadVideos(); // Перезагружаем список видео
+                } else {
+                    alert(`❌ Ошибка: ${result.error || 'Неизвестная ошибка'}`);
+                }
+                
+            } catch (error) {
+                console.error('Ошибка загрузки видео:', error);
+                alert('❌ Ошибка при загрузке видео. Проверьте подключение.');
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // ========== СИСТЕМНЫЕ ФУНКЦИИ ==========
+        function refreshVideos() {
+            loadVideos();
+        }
+
+        function checkConnection() {
+            fetch('/health')
+                .then(response => {
+                    if (response.ok) {
+                        alert('✅ Сервер работает нормально');
+                    } else {
+                        alert('⚠️ Проблемы с сервером');
+                    }
+                })
+                .catch(() => alert('❌ Нет подключения к серверу'));
+        }
+
+        function updateLastUpdateTime() {
+            const now = new Date();
+            document.getElementById('last-update').textContent = 
+                now.toLocaleTimeString('ru-RU', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+        }
+
+        function openYouTube() {
+            alert('YouTube канал By Guys - в разработке');
+        }
+
+        function openTwitch() {
+            alert('Twitch стримы - в разработке');
+        }
+
+        function openVK() {
+            alert('VK группа - в разработке');
+        }
+
+        function reportVideoIssue() {
+            const issue = prompt('Опишите проблему с видео:');
+            if (issue) {
+                alert('Спасибо за сообщение! Мы рассмотрим проблему.');
+            }
+        }
+
+        function clearVideoCache() {
+            if (confirm('Очистить кеш видео?')) {
+                localStorage.removeItem('liked_videos');
+                alert('✅ Кеш очищен');
+            }
+        }
+
+        // ========== СЧЕТЧИКИ СИМВОЛОВ ==========
+        document.getElementById('modal-title').addEventListener('input', function() {
+            document.getElementById('title-counter').textContent = 
+                `${this.value.length}/150 символов`;
+        });
+
+        document.getElementById('modal-description').addEventListener('input', function() {
+            document.getElementById('desc-counter').textContent = 
+                `${this.value.length}/2000 символов`;
+        });
+
+        // ========== ИНИЦИАЛИЗАЦИЯ ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            loadVideos();
+            
+            // Закрытие модального окна при клике вне его
+            document.getElementById('upload-modal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeUploadModal();
+                }
+            });
+            
+            // Проверка авторизации для загрузки видео
+            document.getElementById('upload-btn').addEventListener('click', function() {
+                if (!localStorage.getItem('admin_session')) {
+                    const password = prompt('🔐 Для загрузки видео требуется пароль:');
+                    if (password === 'byguys2024') {
+                        localStorage.setItem('admin_session', 'true');
+                        uploadVideoModal();
+                    } else {
+                        alert('❌ Неверный пароль');
+                    }
+                } else {
+                    uploadVideoModal();
+                }
+            });
+        });
+    </script>
+
+    <style>
+        /* ДОПОЛНИТЕЛЬНЫЕ СТИЛИ ДЛЯ СТРАНИЦЫ ВИДЕО */
+        .videos-header {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .videos-header .header-content h2 {
+            color: white;
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+        }
+
+        .videos-header .header-content p {
+            opacity: 0.9;
+            margin-bottom: 1.5rem;
+            max-width: 600px;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .header-stats .stat {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .videos-controls {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .controls-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-sm);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-group label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .filter-group select {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-sm);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            min-width: 150px;
+        }
+
+        .videos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .video-item {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: all var(--transition);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .video-item:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+
+        .video-thumbnail {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            background: #000;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .video-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform var(--transition);
+        }
+
+        .video-thumbnail:hover img {
+            transform: scale(1.05);
+        }
+
+        .thumbnail-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1e293b, #334155);
+            color: white;
+        }
+
+        .video-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .play-icon {
+            font-size: 1.5rem;
+        }
+
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity var(--transition);
+        }
+
+        .video-thumbnail:hover .video-overlay {
+            opacity: 1;
+        }
+
+        .play-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform var(--transition);
+        }
+
+        .play-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .video-duration {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .video-info {
+            padding: 1.25rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .video-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .video-header h3 {
+            margin: 0;
+            font-size: 1.125rem;
+            line-height: 1.3;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .video-actions {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            padding: 0.25rem;
+            border-radius: 4px;
+            transition: all var(--transition-fast);
+        }
+
+        .action-btn:hover {
+            color: var(--primary);
+            background: var(--bg-hover);
+        }
+
+        .video-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .meta-icon {
+            font-size: 0.75rem;
+        }
+
+        .video-stats {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .stat-icon {
+            font-size: 0.75rem;
+        }
+
+        .video-description {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+
+        .video-footer {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .no-videos {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 4rem 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .no-videos-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .no-videos h3 {
+            margin: 0;
+            color: var(--text-primary);
+        }
+
+        .no-videos p {
+            margin: 0;
+            color: var(--text-muted);
+            max-width: 400px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin: 2rem 0;
+            padding: 1rem;
+        }
+
+        .page-btn {
+            padding: 0.5rem 1rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            transition: all var(--transition-fast);
+        }
+
+        .page-btn:hover:not(:disabled) {
+            background: var(--bg-hover);
+            border-color: var(--primary);
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .page-numbers {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .page-number {
+            min-width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            transition: all var(--transition-fast);
+        }
+
+        .page-number:hover {
+            background: var(--bg-hover);
+            border-color: var(--primary);
+        }
+
+        .page-number.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .page-dots {
+            display: flex;
+            align-items: center;
+            padding: 0 0.5rem;
+            color: var(--text-muted);
+        }
+
+        .videos-stats {
+            margin: 3rem 0;
+        }
+
+        .stats-card {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-primary);
+            border-radius: 50%;
+        }
+
+        .stat-content {
+            flex: 1;
+        }
+
+        .stat-number {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .video-categories {
+            margin: 3rem 0;
+        }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .category-card {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition);
+            border: 2px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .category-card.active {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .category-icon {
+            font-size: 2.5rem;
+        }
+
+        .category-card h4 {
+            margin: 0;
+            font-size: 1.125rem;
+            color: var(--text-primary);
+        }
+
+        .category-card p {
+            margin: 0;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .category-count {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: var(--bg-secondary);
+            color: var(--text-muted);
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .video-recommendations {
+            margin: 3rem 0;
+        }
+
+        .recommendations-slider {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .recommendation-card {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .recommendation-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+
+        .rec-thumbnail {
+            position: relative;
+            width: 100%;
+            height: 150px;
+            background: #000;
+            overflow: hidden;
+        }
+
+        .rec-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .rec-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1e293b, #334155);
+            color: white;
+            font-size: 3rem;
+        }
+
+        .rec-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity var(--transition);
+        }
+
+        .recommendation-card:hover .rec-overlay {
+            opacity: 1;
+        }
+
+        .rec-play {
+            font-size: 2rem;
+            color: white;
+        }
+
+        .rec-content {
+            padding: 1rem;
+        }
+
+        .rec-content h4 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1rem;
+            line-height: 1.3;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .rec-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .rec-description {
+            margin: 0;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        /* МОДАЛЬНОЕ ОКНО */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.25rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all var(--transition-fast);
+        }
+
+        .modal-close:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            flex: 1;
+            margin-bottom: 1rem;
+        }
+
+        .form-hint {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .video-preview {
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius-sm);
+            padding: 1rem;
+            margin: 1rem 0;
+            border: 2px dashed var(--border-color);
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .preview-video video {
+            width: 100%;
+            max-height: 200px;
+            border-radius: var(--border-radius-sm);
+            background: #000;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .file-info {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .file-info span {
+            display: block;
+            margin-top: 0.25rem;
+        }
+
+        .preview-error {
+            color: var(--error);
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        footer {
+            background: #424242;
+            color: #e0e0e0;
+            padding: 3rem 2rem 1.5rem;
+            margin-top: 4rem;
+        }
+
+        .video-formats {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .format-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            font-size: 0.75rem;
+        }
+
+        .social-links {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .social-link {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #e0e0e0;
+            text-decoration: none;
+            padding: 0.5rem;
+            border-radius: var(--border-radius-sm);
+            transition: background var(--transition-fast);
+        }
+
+        .social-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .social-icon {
+            font-size: 1.25rem;
+        }
+
+        /* АДАПТИВНОСТЬ */
+        @media (max-width: 768px) {
+            .videos-header .header-content h2 {
+                font-size: 1.5rem;
+            }
+            
+            .header-stats {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .filter-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .filter-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .filter-group select {
+                width: 100%;
+            }
+            
+            .videos-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .categories-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .recommendations-slider {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                margin: 0;
+                max-height: 100vh;
+                border-radius: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .categories-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</body>
+</html>

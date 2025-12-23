@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Счётчики до праздников - By Guys">
+    <title>Счётчик праздников - By Guys</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎉</text></svg>">
+</head>
+<body>
+    <!-- ШАПКА -->
+    <header>
+        <div class="header-content">
+            <h1>🎉 Счётчики праздников</h1>
+            <nav>
+                <a href="index.html">🏠 Главная</a>
+                <a href="admin.html">🔐 Кабинет автора</a>
+                <a href="счётчик.html" class="active">🎉 Счётчик праздников</a>
+                <a href="weather.html">🌤️ Погода</a>
+                <a href="videos.html">🎬 Видео</a>
+                <a href="о%20компании%20и%20проекте.html">🏢 О компании</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ОСНОВНОЙ КОНТЕНТ -->
+    <main>
+        <!-- ЗАГОЛОВОК -->
+        <div class="page-header">
+            <h2>⏳ Отсчитываем время до самых ожидаемых праздников</h2>
+            <p>Не пропустите важные даты! Все таймеры обновляются в реальном времени</p>
+        </div>
+
+        <!-- СТАТИСТИКА -->
+        <div class="counters-stats">
+            <div class="stat-card">
+                <div class="stat-icon">📅</div>
+                <div class="stat-content">
+                    <span class="stat-number" id="days-till-year">365</span>
+                    <span class="stat-label">дней до Нового года</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🎂</div>
+                <div class="stat-content">
+                    <span class="stat-number" id="next-holiday">0</span>
+                    <span class="stat-label">дней до ближайшего праздника</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⏰</div>
+                <div class="stat-content">
+                    <span class="stat-number" id="current-time">00:00</span>
+                    <span class="stat-label">текущее время</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ОСНОВНЫЕ СЧЁТЧИКИ -->
+        <div class="counters-container">
+            <h3>🎯 Основные праздники</h3>
+            <div class="counters-grid">
+                <!-- Новый год -->
+                <div class="counter-card" id="new-year-counter">
+                    <div class="counter-header">
+                        <div class="counter-icon">🎄</div>
+                        <h4>Новый Год 2025</h4>
+                    </div>
+                    <div class="counter-body">
+                        <div class="time-display">
+                            <div class="time-unit">
+                                <span class="time-value" id="ny-days">000</span>
+                                <span class="time-label">дней</span>
+                            </div>
+                            <div class="time-unit">
+                                <span class="time-value" id="ny-hours">00</span>
+                                <span class="time-label">часов</span>
+                            </div>
+                            <div class="time-unit">
+                                <span class="time-value" id="ny-minutes">00</span>
+                                <span class="time-label">минут</span>
+                            </div>
+                            <div class="time-unit">
+                                <span class="time-value" id="ny-seconds">00</span>
+                                <span class="time-label">секунд</span>
+                            </div>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-text">Прогресс года: <span id="year-progress">0%</span></div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="year-progress-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="counter-footer">
+                        <span class="date-info">1 января 2025 года</span>
+                        <button class="btn btn-small" onclick="shareCounter('new-year')">📤 Поделиться</button>
+                    </div>
+                </div>
+
+                <!-- 23 февраля -->
+                <div class="counter-card" id="feb23-counter">
+                    <div class="counter-header">
+                        <div class="counter-icon">🎖️</div>
+                        <h4>23 Февраля</h4>
+                    </div>
+                    <div class="counter-body">
+                        <div class="time-display">
+                            <div class="time-unit">
+                                <span class="time-value" id="feb23-days">000</span>
+                                <span class="time-label">дней</span>
+                            </div>
+                            <div class="time-unit">
+                                <span class="time-value" id="feb23-hours">00</span>
+                                <span class="time-label">часов</span>
+                            </div>
+                        </div>
+                        <div class="holiday-info">
+                            <p>День защитника Отечества</p>
+                            <div class="info-badge">Официальный выходной</div>
+                        </div>
+                    </div>
+                    <div class="counter-footer">
+                        <span class="date-info">23 февраля 2025 года</span>
+                    </div>
+                </div>
+
+                <!-- 8 марта -->
+                <div class="counter-card" id="mar8-counter">
+                    <div class="counter-header">
+                        <div class="counter-icon">🌸</div>
+                        <h4>8 Марта</h4>
+                    </div>
+                    <div class="counter-body">
+                        <div class="time-display">
+                            <div class="time-unit">
+                                <span class="time-value" id="mar8-days">000</span>
+                                <span class="time-label">дней</span>
+                            </div>
+                            <div class="time-unit">
+                                <span class="time-value" id="mar8-hours">00</span>
+                                <span class="time-label">часов</span>
+                            </div>
+                        </div>
+                        <div class="holiday-info">
+                            <p>Международный женский день</p>
+                            <div class="info-badge">Официальный выходной</div>
+                        </div>
+                    </div>
+                    <div class="counter-footer">
+                        <span class="date-info">8 марта 2025 года</span>
+                    </div>
+                </div>
+
+                <!-- День рождения компании -->
+                <div class="counter-card" id="company-bday-counter">
+                    <div class="counter-header">
+                        <div class="counter-icon">🏢</div>
+                        <h4>День рождения By Guys</h4>
+                    </div>
+                    <div class="counter-body">
+                        <div class="time-display">
+                            <div class="time-unit">
+                                <span class="time-value" id="company-days">000</span>
+                                <span class="time-label">дней</span>
+                            </div>
+                        </div>
+                        <div class="holiday-info">
+                            <p>Основана в 2023 году</p>
+                            <div class="info-badge">Наша дата!</div>
+                        </div>
+                    </div>
+                    <div class="counter-footer">
+                        <span class="date-info">Дата основания: 15 сентября</span>
+                        <button class="btn btn-small" onclick="celebrateCompany()">🎂 Отметить</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ВСЕ ПРАЗДНИКИ -->
+        <div class="all-holidays">
+            <h3>📅 Все праздники 2024-2025</h3>
+            <div class="holidays-table-container">
+                <table class="holidays-table">
+                    <thead>
+                        <tr>
+                            <th>Праздник</th>
+                            <th>Дата</th>
+                            <th>Дней осталось</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="holidays-table-body">
+                        <!-- Заполняется JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ВИДЖЕТЫ СЧЁТЧИКОВ -->
+        <div class="widgets-section">
+            <h3>🔢 Дополнительные счётчики</h3>
+            <p>Виджеты предоставлены сервисом allcalc.ru</p>
+            
+            <div class="widgets-grid">
+                <div class="widget-container">
+                    <h4>🎄 До Нового года</h4>
+                    <div class="widget-content">
+                        <a href="https://allcalc.ru/node/1868" data-weight="450px" data-height="400px"></a>
+                        <script src="https://allcalc.ru/widgets/script.js"></script>
+                    </div>
+                </div>
+
+                <div class="widget-container">
+                    <h4>🎂 До дня рождения</h4>
+                    <div class="widget-content">
+                        <a href="https://allcalc.ru/node/1870" data-weight="450px" data-height="400px"></a>
+                        <script src="https://allcalc.ru/widgets/script.js"></script>
+                    </div>
+                </div>
+
+                <div class="widget-container">
+                    <h4>🎓 До конца учебного года</h4>
+                    <div class="widget-content">
+                        <a href="https://allcalc.ru/node/1894" data-weight="450px" data-height="400px"></a>
+                        <script src="https://allcalc.ru/widgets/script.js"></script>
+                    </div>
+                </div>
+
+                <div class="widget-container">
+                    <h4>☀️ До лета</h4>
+                    <div class="widget-content">
+                        <a href="https://allcalc.ru/node/1891" data-weight="450px" data-height="400px"></a>
+                        <script src="https://allcalc.ru/widgets/script.js"></script>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- КАЛЬКУЛЯТОР ДАТ -->
+        <div class="date-calculator">
+            <h3>🧮 Калькулятор дней между датами</h3>
+            <div class="calculator-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="start-date">Начальная дата:</label>
+                        <input type="date" id="start-date" value="2024-01-01">
+                    </div>
+                    <div class="form-group">
+                        <label for="end-date">Конечная дата:</label>
+                        <input type="date" id="end-date" value="2024-12-31">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn" onclick="calculateDays()">🧮 Рассчитать</button>
+                    <button class="btn btn-secondary" onclick="resetCalculator()">🗑️ Сбросить</button>
+                </div>
+                <div class="calculator-result" id="calculator-result">
+                    <p>Введите даты и нажмите "Рассчитать"</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ФУТЕР -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>🎉 Счётчики праздников</h4>
+                <p>Всегда знайте, сколько дней осталось до важных событий</p>
+                <p>Обновляется в реальном времени</p>
+            </div>
+            <div class="footer-section">
+                <h4>📅 Ближайшие праздники</h4>
+                <div id="next-holidays-list">
+                    <p>Загрузка...</p>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h4>⏰ Время сервера</h4>
+                <p id="server-time">Загрузка времени...</p>
+                <button class="btn btn-small" onclick="updateAllCounters()">🔄 Обновить все таймеры</button>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2024 By Guys | Счётчики праздников | Виджеты: allcalc.ru</p>
+            <p>Текущая дата: <span id="current-date">--.--.----</span></p>
+        </div>
+    </footer>
+
+    <!-- СКРИПТЫ -->
+    <script>
+        // ========== ДАННЫЕ ПРАЗДНИКОВ ==========
+        const holidays = [
+            {
+                id: 'new-year',
+                name: 'Новый Год',
+                date: '2025-01-01',
+                icon: '🎄',
+                isOfficial: true,
+                description: 'Начало нового года'
+            },
+            {
+                id: 'christmas',
+                name: 'Рождество',
+                date: '2025-01-07',
+                icon: '⭐',
+                isOfficial: true,
+                description: 'Православное Рождество'
+            },
+            {
+                id: 'feb23',
+                name: '23 Февраля',
+                date: '2025-02-23',
+                icon: '🎖️',
+                isOfficial: true,
+                description: 'День защитника Отечества'
+            },
+            {
+                id: 'mar8',
+                name: '8 Марта',
+                date: '2025-03-08',
+                icon: '🌸',
+                isOfficial: true,
+                description: 'Международный женский день'
+            },
+            {
+                id: 'labour-day',
+                name: 'День труда',
+                date: '2025-05-01',
+                icon: '👷',
+                isOfficial: true,
+                description: 'Праздник весны и труда'
+            },
+            {
+                id: 'victory-day',
+                name: 'День Победы',
+                date: '2025-05-09',
+                icon: '🎖️',
+                isOfficial: true,
+                description: 'День Победы в ВОВ'
+            },
+            {
+                id: 'russia-day',
+                name: 'День России',
+                date: '2025-06-12',
+                icon: '🇷🇺',
+                isOfficial: true,
+                description: 'День принятия декларации о суверенитете'
+            },
+            {
+                id: 'company-bday',
+                name: 'День рождения By Guys',
+                date: '2025-09-15',
+                icon: '🏢',
+                isOfficial: false,
+                description: 'Основание компании'
+            },
+            {
+                id: 'halloween',
+                name: 'Хэллоуин',
+                date: '2024-10-31',
+                icon: '🎃',
+                isOfficial: false,
+                description: 'Кельтский праздник'
+            },
+            {
+                id: 'programmer-day',
+                name: 'День программиста',
+                date: '2024-09-13',
+                icon: '💻',
+                isOfficial: false,
+                description: '256-й день года'
+            }
+        ];
+
+        // ========== ОСНОВНЫЕ ФУНКЦИИ ==========
+        function updateAllCounters() {
+            updateCurrentTime();
+            updateNewYearCounter();
+            updateHolidaysTable();
+            updateNextHolidays();
+            updateYearProgress();
+            updateStats();
+        }
+
+        function updateCurrentTime() {
+            const now = new Date();
+            
+            // Текущее время
+            const timeString = now.toLocaleTimeString('ru-RU', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('current-time').textContent = timeString;
+            
+            // Текущая дата
+            const dateString = now.toLocaleDateString('ru-RU', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+            document.getElementById('current-date').textContent = dateString;
+            
+            // Время сервера (симуляция)
+            document.getElementById('server-time').textContent = 
+                `Серверное время: ${timeString}`;
+        }
+
+        function updateNewYearCounter() {
+            const now = new Date();
+            const newYear = new Date(now.getFullYear() + 1, 0, 1);
+            const diff = newYear - now;
+            
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            
+            document.getElementById('ny-days').textContent = days.toString().padStart(3, '0');
+            document.getElementById('ny-hours').textContent = hours.toString().padStart(2, '0');
+            document.getElementById('ny-minutes').textContent = minutes.toString().padStart(2, '0');
+            document.getElementById('ny-seconds').textContent = seconds.toString().padStart(2, '0');
+            
+            // Дни до нового года для статистики
+            document.getElementById('days-till-year').textContent = days;
+        }
+
+        function updateHolidayCounter(holidayId, daysElementId, hoursElementId = null) {
+            const holiday = holidays.find(h => h.id === holidayId);
+            if (!holiday) return;
+            
+            const now = new Date();
+            const holidayDate = new Date(holiday.date);
+            const diff = holidayDate - now;
+            
+            if (diff < 0) {
+                // Праздник уже прошел, показываем следующий год
+                holidayDate.setFullYear(holidayDate.getFullYear() + 1);
+                const newDiff = holidayDate - now;
+                const days = Math.ceil(newDiff / (1000 * 60 * 60 * 24));
+                document.getElementById(daysElementId).textContent = days.toString().padStart(3, '0');
+                
+                if (hoursElementId) {
+                    const hours = Math.floor((newDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    document.getElementById(hoursElementId).textContent = hours.toString().padStart(2, '0');
+                }
+            } else {
+                const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+                document.getElementById(daysElementId).textContent = days.toString().padStart(3, '0');
+                
+                if (hoursElementId) {
+                    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    document.getElementById(hoursElementId).textContent = hours.toString().padStart(2, '0');
+                }
+            }
+        }
+
+        function updateHolidaysTable() {
+            const tbody = document.getElementById('holidays-table-body');
+            tbody.innerHTML = '';
+            
+            const now = new Date();
+            
+            holidays.forEach(holiday => {
+                const holidayDate = new Date(holiday.date);
+                let daysLeft = Math.ceil((holidayDate - now) / (1000 * 60 * 60 * 24));
+                
+                // Если праздник прошел в этом году, показываем для следующего года
+                if (daysLeft < 0) {
+                    holidayDate.setFullYear(holidayDate.getFullYear() + 1);
+                    daysLeft = Math.ceil((holidayDate - now) / (1000 * 60 * 60 * 24));
+                }
+                
+                const dateString = holidayDate.toLocaleDateString('ru-RU', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                });
+                
+                let statusBadge = '';
+                if (holiday.isOfficial) {
+                    statusBadge = '<span class="badge badge-official">Официальный</span>';
+                } else {
+                    statusBadge = '<span class="badge badge-unofficial">Неофициальный</span>';
+                }
+                
+                let daysText = '';
+                if (daysLeft === 0) {
+                    daysText = '<span class="today">СЕГОДНЯ!</span>';
+                } else if (daysLeft === 1) {
+                    daysText = '<span class="tomorrow">Завтра</span>';
+                } else if (daysLeft < 7) {
+                    daysText = `<span class="soon">${daysLeft} дней</span>`;
+                } else if (daysLeft < 30) {
+                    daysText = `<span class="near">${daysLeft} дней</span>`;
+                } else {
+                    daysText = `${daysLeft} дней`;
+                }
+                
+                const row = `
+                    <tr>
+                        <td>
+                            <div class="holiday-name">
+                                <span class="holiday-icon">${holiday.icon}</span>
+                                ${holiday.name}
+                            </div>
+                            <small>${holiday.description}</small>
+                        </td>
+                        <td>${dateString}</td>
+                        <td>${daysText}</td>
+                        <td>${statusBadge}</td>
+                        <td>
+                            <button class="btn btn-small" onclick="shareCounter('${holiday.id}')">
+                                📤
+                            </button>
+                            <button class="btn btn-small" onclick="addToCalendar('${holiday.id}')">
+                                📅
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                
+                tbody.innerHTML += row;
+            });
+        }
+
+        function updateNextHolidays() {
+            const now = new Date();
+            let nearestHoliday = null;
+            let minDays = Infinity;
+            
+            holidays.forEach(holiday => {
+                const holidayDate = new Date(holiday.date);
+                let daysLeft = Math.ceil((holidayDate - now) / (1000 * 60 * 60 * 24));
+                
+                if (daysLeft < 0) {
+                    holidayDate.setFullYear(holidayDate.getFullYear() + 1);
+                    daysLeft = Math.ceil((holidayDate - now) / (1000 * 60 * 60 * 24));
+                }
+                
+                if (daysLeft < minDays) {
+                    minDays = daysLeft;
+                    nearestHoliday = holiday;
+                }
+            });
+            
+            document.getElementById('next-holiday').textContent = minDays;
+            
+            // Обновляем список ближайших праздников в футере
+            const nextHolidaysList = document.getElementById('next-holidays-list');
+            const sortedHolidays = [...holidays]
+                .map(h => {
+                    const date = new Date(h.date);
+                    const now = new Date();
+                    let days = Math.ceil((date - now) / (1000 * 60 * 60 * 24));
+                    if (days < 0) {
+                        date.setFullYear(date.getFullYear() + 1);
+                        days = Math.ceil((date - now) / (1000 * 60 * 60 * 24));
+                    }
+                    return { ...h, days };
+                })
+                .sort((a, b) => a.days - b.days)
+                .slice(0, 3);
+            
+            let html = '';
+            sortedHolidays.forEach(h => {
+                html += `
+                    <div class="next-holiday-item">
+                        <span class="holiday-icon">${h.icon}</span>
+                        <span class="holiday-name">${h.name}</span>
+                        <span class="holiday-days">через ${h.days} д.</span>
+                    </div>
+                `;
+            });
+            
+            nextHolidaysList.innerHTML = html;
+        }
+
+        function updateYearProgress() {
+            const now = new Date();
+            const startOfYear = new Date(now.getFullYear(), 0, 1);
+            const endOfYear = new Date(now.getFullYear() + 1, 0, 1);
+            
+            const totalYearMs = endOfYear - startOfYear;
+            const passedMs = now - startOfYear;
+            
+            const progressPercent = (passedMs / totalYearMs * 100).toFixed(1);
+            
+            document.getElementById('year-progress').textContent = `${progressPercent}%`;
+            document.getElementById('year-progress-bar').style.width = `${progressPercent}%`;
+        }
+
+        function updateStats() {
+            // Обновляем все счетчики праздников
+            updateHolidayCounter('feb23', 'feb23-days', 'feb23-hours');
+            updateHolidayCounter('mar8', 'mar8-days', 'mar8-hours');
+            updateHolidayCounter('company-bday', 'company-days');
+        }
+
+        // ========== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ==========
+        function shareCounter(holidayId) {
+            const holiday = holidays.find(h => h.id === holidayId);
+            if (!holiday) return;
+            
+            const text = `🎉 Осталось дней до ${holiday.name}: ${getDaysUntilHoliday(holidayId)}`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: `Счётчик до ${holiday.name}`,
+                    text: text,
+                    url: window.location.href
+                });
+            } else {
+                navigator.clipboard.writeText(text)
+                    .then(() => alert('📋 Текст скопирован в буфер обмена!'))
+                    .catch(() => prompt('Скопируйте текст:', text));
+            }
+        }
+
+        function getDaysUntilHoliday(holidayId) {
+            const holiday = holidays.find(h => h.id === holidayId);
+            if (!holiday) return 0;
+            
+            const now = new Date();
+            const holidayDate = new Date(holiday.date);
+            let days = Math.ceil((holidayDate - now) / (1000 * 60 * 60 * 24));
+            
+            if (days < 0) {
+                holidayDate.setFullYear(holidayDate.getFullYear() + 1);
+                days = Math.ceil((holidayDate - now) / (1000 * 60 * 60 * 24));
+            }
+            
+            return days;
+        }
+
+        function addToCalendar(holidayId) {
+            const holiday = holidays.find(h => h.id === holidayId);
+            if (!holiday) return;
+            
+            alert(`📅 Добавьте "${holiday.name}" в ваш календарь на ${holiday.date}`);
+            // Здесь можно добавить интеграцию с Google Calendar или другими сервисами
+        }
+
+        function celebrateCompany() {
+            const confettiCount = 200;
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+            
+            for (let i = 0; i < confettiCount; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = `${Math.random() * 100}vw`;
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDuration = `${Math.random() * 3 + 2}s`;
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 5000);
+                }, i * 10);
+            }
+            
+            alert('🎂 С днём рождения By Guys! 🎉');
+        }
+
+        function calculateDays() {
+            const startDate = new Date(document.getElementById('start-date').value);
+            const endDate = new Date(document.getElementById('end-date').value);
+            
+            if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+                document.getElementById('calculator-result').innerHTML = 
+                    '<p class="error">❌ Пожалуйста, введите корректные даты</p>';
+                return;
+            }
+            
+            const diffTime = Math.abs(endDate - startDate);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            const startStr = startDate.toLocaleDateString('ru-RU');
+            const endStr = endDate.toLocaleDateString('ru-RU');
+            
+            let resultText = '';
+            if (diffDays === 0) {
+                resultText = 'Это один и тот же день!';
+            } else if (diffDays === 1) {
+                resultText = 'Между датами 1 день';
+            } else {
+                resultText = `Между ${startStr} и ${endStr} прошло ${diffDays} дней`;
+            }
+            
+            document.getElementById('calculator-result').innerHTML = `
+                <div class="result-success">
+                    <h4>📅 Результат:</h4>
+                    <p>${resultText}</p>
+                    <div class="result-details">
+                        <div>Начало: <strong>${startStr}</strong></div>
+                        <div>Конец: <strong>${endStr}</strong></div>
+                        <div>Дней: <strong>${diffDays}</strong></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function resetCalculator() {
+            document.getElementById('start-date').value = '2024-01-01';
+            document.getElementById('end-date').value = '2024-12-31';
+            document.getElementById('calculator-result').innerHTML = 
+                '<p>Введите даты и нажмите "Рассчитать"</p>';
+        }
+
+        // ========== ИНИЦИАЛИЗАЦИЯ ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            // Запускаем все счетчики
+            updateAllCounters();
+            
+            // Обновляем каждую секунду
+            setInterval(updateAllCounters, 1000);
+            
+            // Обновляем каждую минуту (для экономии ресурсов)
+            setInterval(() => {
+                updateHolidaysTable();
+                updateNextHolidays();
+                updateStats();
+            }, 60000);
+            
+            // Инициализируем виджеты
+            setTimeout(() => {
+                // Даем время для загрузки внешних виджетов
+                console.log('Виджеты счетчиков загружены');
+            }, 2000);
+        });
+
+        // ========== АНИМАЦИИ ==========
+        function createConfetti() {
+            // Функция для создания конфетти (вызывается при праздниках)
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.left = `${Math.random() * 100}vw`;
+            confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+            document.body.appendChild(confetti);
+            
+            setTimeout(() => confetti.remove(), 3000);
+        }
+
+        // Периодическое конфетти для новогоднего счетчика
+        setInterval(() => {
+            if (Math.random() > 0.7) {
+                createConfetti();
+            }
+        }, 5000);
+    </script>
+
+    <style>
+        /* ДОПОЛНИТЕЛЬНЫЕ СТИЛИ ДЛЯ СТРАНИЦЫ СЧЁТЧИКОВ */
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        .page-header h2 {
+            color: white;
+            margin-bottom: 1rem;
+            font-size: 2rem;
+        }
+
+        .page-header p {
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .counters-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: transform var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            font-size: 3rem;
+            opacity: 0.8;
+        }
+
+        .stat-content {
+            flex: 1;
+        }
+
+        .stat-number {
+            display: block;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .counters-container {
+            margin-bottom: 4rem;
+        }
+
+        .counters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .counter-card {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: all var(--transition);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .counter-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+
+        .counter-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .counter-icon {
+            font-size: 2.5rem;
+        }
+
+        .counter-header h4 {
+            margin: 0;
+            font-size: 1.25rem;
+        }
+
+        .counter-body {
+            flex: 1;
+            margin-bottom: 1.5rem;
+        }
+
+        .time-display {
+            display: flex;
+            justify-content: space-around;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .time-unit {
+            text-align: center;
+            flex: 1;
+            min-width: 60px;
+        }
+
+        .time-value {
+            display: block;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            background: var(--bg-secondary);
+            padding: 0.5rem;
+            border-radius: var(--border-radius-sm);
+            margin-bottom: 0.25rem;
+            font-family: 'Courier New', monospace;
+        }
+
+        .time-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .progress-container {
+            margin-top: 1rem;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            width: 0;
+            transition: width 1s ease;
+        }
+
+        .holiday-info {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius-sm);
+        }
+
+        .holiday-info p {
+            margin: 0 0 0.5rem 0;
+            font-weight: 500;
+        }
+
+        .info-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: var(--primary);
+            color: white;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .counter-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+            margin-top: auto;
+        }
+
+        .date-info {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .all-holidays {
+            margin-bottom: 4rem;
+        }
+
+        .holidays-table-container {
+            overflow-x: auto;
+            margin-top: 1.5rem;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+        }
+
+        .holidays-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-card);
+        }
+
+        .holidays-table th {
+            background: var(--bg-secondary);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .holidays-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: top;
+        }
+
+        .holidays-table tr:hover {
+            background: var(--bg-hover);
+        }
+
+        .holiday-name {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .holiday-icon {
+            font-size: 1.25rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-official {
+            background: var(--success-light);
+            color: var(--success);
+        }
+
+        .badge-unofficial {
+            background: var(--warning-light);
+            color: var(--warning);
+        }
+
+        .today {
+            color: #ef4444;
+            font-weight: 800;
+            animation: pulse 2s infinite;
+        }
+
+        .tomorrow {
+            color: #f59e0b;
+            font-weight: 700;
+        }
+
+        .soon {
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        .near {
+            color: #3b82f6;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .widgets-section {
+            margin-bottom: 4rem;
+        }
+
+        .widgets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .widget-container {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .widget-container h4 {
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .widget-content {
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius-sm);
+            overflow: hidden;
+        }
+
+        .date-calculator {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            margin-bottom: 3rem;
+        }
+
+        .calculator-form {
+            margin-top: 1.5rem;
+        }
+
+        .calculator-result {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .result-success h4 {
+            color: var(--success);
+            margin-bottom: 0.5rem;
+        }
+
+        .result-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        footer {
+            background: #424242;
+            color: #e0e0e0;
+            padding: 3rem 2rem 1.5rem;
+            margin-top: 4rem;
+        }
+
+        .next-holiday-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+            padding: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius-sm);
+        }
+
+        .next-holiday-item:last-child {
+            margin-bottom: 0;
+        }
+
+        /* КОНФЕТТИ */
+        .confetti {
+            position: fixed;
+            top: -20px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* АДАПТИВНОСТЬ */
+        @media (max-width: 768px) {
+            .page-header h2 {
+                font-size: 1.5rem;
+            }
+            
+            .stat-card {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+            
+            .stat-icon {
+                font-size: 2.5rem;
+            }
+            
+            .stat-number {
+                font-size: 2rem;
+            }
+            
+            .counters-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .time-display {
+                gap: 0.25rem;
+            }
+            
+            .time-unit {
+                min-width: 50px;
+            }
+            
+            .time-value {
+                font-size: 1.5rem;
+            }
+            
+            .widgets-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .holidays-table {
+                font-size: 0.875rem;
+            }
+            
+            .holidays-table th,
+            .holidays-table td {
+                padding: 0.75rem;
+            }
+        }
+    </style>
+</body>
+</html>
