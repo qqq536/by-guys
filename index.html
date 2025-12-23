@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Официальный сайт компании By Guys - разработка игр и IT-проектов">
+    <meta name="keywords" content="By Guys, игры, разработка">
+    <meta name="author" content="By Guys Team">
+    <title>By Guys - Главная</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- ШАПКА -->
+    <header>
+        <div class="header-content">
+            <h1>👥 By Guys</h1>
+            <nav>
+                <a href="index.html" class="active">🏠 Главная</a>
+                <a href="admin.html">🔐 Кабинет автора</a>
+                <a href="счётчик.html">🎉 Счётчик праздников</a>
+                <a href="weather.html">🌤️ Погода</a>
+                <a href="videos.html">🎬 Видео</a>
+                <a href="о%20компании%20и%20проекте.html">🏢 О компании</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ГЛАВНЫЙ КОНТЕНТ -->
+    <main>
+        <!-- ПРИВЕТСТВИЕ -->
+        <section class="hero">
+            <div class="hero-content">
+                <h2>Добро пожаловать в By Guys!</h2>
+                <p>Наша компания разрабатывает и создаёт игры на платформе roblox, но в дальнейшем планируем создать свою платформу!</p>
+                <div class="hero-stats">
+                    <div class="stat">
+                        <span class="stat-number" id="news-count">0</span>
+                        <span class="stat-label">Новостей</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number" id="videos-count">0</span>
+                        <span class="stat-label">Видео</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">4/5</span>
+                        <span class="stat-label">Работаем</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- КОНТЕЙНЕР НОВОСТЕЙ -->
+        <div id="news-container">
+            <div class="loading">📡 Загружаем последние новости...</div>
+        </div>
+
+        <!-- ИНФОРМАЦИЯ О ПРОЕКТЕ -->
+        <section class="project-info">
+            <div class="info-card">
+                <h3>Наша главная задача на 2026 год:</h3>
+                <p>Создать первую игру, и сделать нашу компанию известной хотя бы на пермский край</p>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <span class="progress-text" id="progress-text">Загрузка...</span>
+                </div>
+                <button class="btn" onclick="showProjectDetails()">📖 Подробнее о проекте</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ФУТЕР -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>By Guys © 2025</h4>
+                <p>Официальный сайт компании</p>
+            </div>
+            <div class="footer-section">
+                <h4>Контакты</h4>
+                <p>По вопросам сотрудничества:</p>
+                <p>📧 contact@byguys.ru</p>
+            </div>
+            <div class="footer-section">
+                <h4>Команда</h4>
+                <p>Основатели: Даниил, Влад</p>
+                <p>Разработчики: Даниэль, Георгий</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>Сайт разработан с ❤️ командой By Guys</p>
+            <p class="server-status">Статус сервера: <span id="server-status">🟢 Онлайн</span></p>
+        </div>
+    </footer>
+
+    <!-- СКРИПТЫ -->
+    <script>
+        // ========== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ==========
+        let allNews = [];
+
+        // ========== ЗАГРУЗКА НОВОСТЕЙ ==========
+        async function loadNews() {
+            try {
+                const container = document.getElementById('news-container');
+                container.innerHTML = '<div class="loading">📡 Загружаем новости...</div>';
+                
+                const response = await fetch('/api/news.js');
+                
+                if (!response.ok) {
+                    throw new Error(`Ошибка сервера: ${response.status}`);
+                }
+                
+                const news = await response.json();
+                
+                if (news.error) {
+                    container.innerHTML = `
+                        <div class="error">
+                            ❌ Ошибка загрузки новостей
+                            <button class="btn" onclick="loadNews()">🔄 Повторить</button>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                allNews = news;
+                
+                // Обновляем счетчик
+                document.getElementById('news-count').textContent = news.length;
+                
+                if (news.length === 0) {
+                    container.innerHTML = `
+                        <div class="no-news">
+                            📭 Пока нет новостей
+                            <p>Игра активно разрабатывается! Следите за обновлениями.</p>
+                            <a href="admin.html" class="btn">✍️ Добавить первую новость</a>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                container.innerHTML = '';
+                
+                news.forEach(item => {
+                    let mediaHtml = '';
+                    if (item.media_url) {
+                        switch(item.media_type) {
+                            case 'images':
+                            case 'image':
+                                mediaHtml = `
+                                    <div class="news-media">
+                                        <img src="${item.media_url}" 
+                                             alt="${item.title}" 
+                                             loading="lazy"
+                                             onclick="openMedia('${item.media_url}', 'image')">
+                                    </div>`;
+                                break;
+                            case 'videos':
+                            case 'video':
+                                mediaHtml = `
+                                    <div class="news-media">
+                                        <video controls 
+                                               preload="metadata"
+                                               poster="${item.media_url.replace(/\.[^/.]+$/, '')}.jpg">
+                                            <source src="${item.media_url}" type="video/mp4">
+                                            Ваш браузер не поддерживает видео.
+                                        </video>
+                                    </div>`;
+                                break;
+                            case 'audio':
+                                mediaHtml = `
+                                    <div class="news-media">
+                                        <audio controls>
+                                            <source src="${item.media_url}" type="audio/mpeg">
+                                            Ваш браузер не поддерживает аудио.
+                                        </audio>
+                                    </div>`;
+                                break;
+                            default:
+                                mediaHtml = `
+                                    <div class="news-media">
+                                        <a href="${item.media_url}" target="_blank" class="btn">
+                                            📎 Скачать файл
+                                        </a>
+                                    </div>`;
+                        }
+                    }
+                    
+                    const date = new Date(item.created_at);
+                    const formattedDate = date.toLocaleDateString('ru-RU', {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                    
+                    const newsItem = `
+                        <article class="news-item" data-id="${item.id}">
+                            <div class="news-header">
+                                <h2>${item.title}</h2>
+                                <div class="news-actions">
+                                    <span class="views">👁️ ${item.views || 0}</span>
+                                    <span class="likes">❤️ ${item.likes || 0}</span>
+                                </div>
+                            </div>
+                            <div class="news-meta">
+                                <span class="author">👤 ${item.author}</span>
+                                <span class="date">📅 ${formattedDate}</span>
+                            </div>
+                            ${mediaHtml}
+                            <div class="news-content">${item.content}</div>
+                            <div class="news-footer">
+                                <button class="btn like-btn" onclick="likeNews('${item.id}')">❤️ Нравится</button>
+                                <button class="btn share-btn" onclick="shareNews('${item.id}')">📤 Поделиться</button>
+                            </div>
+                        </article>
+                    `;
+                    container.innerHTML += newsItem;
+                });
+                
+            } catch (error) {
+                console.error('❌ Ошибка загрузки новостей:', error);
+                document.getElementById('news-container').innerHTML = `
+                    <div class="error">
+                        ❌ Ошибка загрузки новостей
+                        <p>${error.message}</p>
+                        <button class="btn" onclick="loadNews()">🔄 Повторить попытку</button>
+                        <button class="btn" onclick="checkConnection()">🔧 Проверить подключение</button>
+                    </div>
+                `;
+            }
+        }
+
+        // ========== ЗАГРУЗКА КОЛИЧЕСТВА ВИДЕО ==========
+        async function loadVideosCount() {
+            try {
+                const response = await fetch('/api/videos');
+                if (response.ok) {
+                    const videos = await response.json();
+                    document.getElementById('videos-count').textContent = videos.length || 0;
+                }
+            } catch (error) {
+                console.warn('Не удалось загрузить количество видео:', error);
+            }
+        }
+
+        // ========== ЛАЙК НОВОСТИ ==========
+        async function likeNews(newsId) {
+            try {
+                // В реальном приложении здесь был бы API endpoint для лайков
+                const newsItem = document.querySelector(`[data-id="${newsId}"]`);
+                const likeBtn = newsItem.querySelector('.like-btn');
+                const likesCount = newsItem.querySelector('.likes');
+                
+                // Анимация
+                likeBtn.innerHTML = '💖';
+                likeBtn.disabled = true;
+                
+                // Обновляем счетчик локально
+                const currentLikes = parseInt(likesCount.textContent.match(/\d+/)[0]) || 0;
+                likesCount.textContent = `❤️ ${currentLikes + 1}`;
+                
+                // Сохраняем в localStorage
+                const likedNews = JSON.parse(localStorage.getItem('liked_news') || '[]');
+                if (!likedNews.includes(newsId)) {
+                    likedNews.push(newsId);
+                    localStorage.setItem('liked_news', JSON.stringify(likedNews));
+                }
+                
+                // Возвращаем кнопку в исходное состояние
+                setTimeout(() => {
+                    likeBtn.innerHTML = '❤️ Нравится';
+                    likeBtn.disabled = false;
+                }, 1000);
+                
+            } catch (error) {
+                console.error('Ошибка лайка:', error);
+            }
+        }
+
+        // ========== ПОДЕЛИТЬСЯ НОВОСТЬЮ ==========
+        function shareNews(newsId) {
+            const newsItem = allNews.find(item => item.id === newsId);
+            if (!newsItem) return;
+            
+            const shareText = `Новость от By Guys: ${newsItem.title}\n\n${window.location.origin}/#news-${newsId}`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: newsItem.title,
+                    text: newsItem.content.substring(0, 100) + '...',
+                    url: window.location.href
+                });
+            } else {
+                navigator.clipboard.writeText(shareText)
+                    .then(() => alert('📋 Ссылка скопирована в буфер обмена!'))
+                    .catch(() => prompt('Скопируйте ссылку:', shareText));
+            }
+        }
+
+        // ========== ОТКРЫТЬ МЕДИА НА ВЕСЬ ЭКРАН ==========
+        function openMedia(url, type) {
+            if (type === 'image') {
+                const modal = document.createElement('div');
+                modal.className = 'media-modal';
+                modal.innerHTML = `
+                    <div class="modal-overlay" onclick="closeMedia()"></div>
+                    <div class="modal-content">
+                        <button class="modal-close" onclick="closeMedia()">×</button>
+                        <img src="${url}" alt="Увеличенное изображение">
+                    </div>
+                `;
+                document.body.appendChild(modal);
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeMedia() {
+            const modal = document.querySelector('.media-modal');
+            if (modal) {
+                modal.remove();
+                document.body.style.overflow = '';
+            }
+        }
+
+        // ========== ПРОГРЕСС РАЗРАБОТКИ ==========
+        function updateProgress() {
+            const progressFill = document.getElementById('progress-fill');
+            const progressText = document.getElementById('progress-text');
+            
+            // Симуляция прогресса
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 5;
+                if (progress > 85) {
+                    progress = 85;
+                    clearInterval(interval);
+                }
+                
+                progressFill.style.width = `${progress}%`;
+                progressText.textContent = `Разработано: ${Math.round(progress)}%`;
+            }, 100);
+        }
+
+        // ========== ИНФОРМАЦИЯ О ПРОЕКТЕ ==========
+        function showProjectDetails() {
+            alert(`🎮 Наш проект - Mediapolis\n\nЭто масштабная браузерная игра в жанре симулятора города с элементами RPG.\n\n📅 Ориентировочный релиз: 2024-2025 год\n👥 Команда: 5 человек\n💻 Технологии: HTML5, JavaScript, Node.js\n\nСледите за обновлениями!`);
+        }
+
+        // ========== ПРОВЕРКА ПОДКЛЮЧЕНИЯ ==========
+        async function checkConnection() {
+            try {
+                const response = await fetch('/health');
+                if (response.ok) {
+                    alert('✅ Сервер работает нормально');
+                } else {
+                    alert('⚠️ Проблемы с сервером');
+                }
+            } catch (error) {
+                alert('❌ Нет подключения к серверу');
+            }
+        }
+
+        // ========== МОНИТОРИНГ СЕРВЕРА ==========
+        async function checkServerStatus() {
+            try {
+                const response = await fetch('/health');
+                const statusElement = document.getElementById('server-status');
+                
+                if (response.ok) {
+                    statusElement.innerHTML = '🟢 Онлайн';
+                    statusElement.style.color = '#059669';
+                } else {
+                    statusElement.innerHTML = '🟡 Проблемы';
+                    statusElement.style.color = '#d97706';
+                }
+            } catch (error) {
+                document.getElementById('server-status').innerHTML = '🔴 Офлайн';
+                document.getElementById('server-status').style.color = '#dc2626';
+            }
+        }
+
+        // ========== ИНИЦИАЛИЗАЦИЯ ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            // Загружаем данные
+            loadNews();
+            loadVideosCount();
+            updateProgress();
+            checkServerStatus();
+            
+            // Проверяем статус каждые 30 секунд
+            setInterval(checkServerStatus, 30000);
+            
+            // Плавная прокрутка для якорей
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    const href = this.getAttribute('href');
+                    if (href !== '#') {
+                        e.preventDefault();
+                        const target = document.querySelector(href);
+                        if (target) {
+                            target.scrollIntoView({ behavior: 'smooth' });
+                        }
+                    }
+                });
+            });
+            
+            // Анимация появления элементов
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            document.querySelectorAll('.news-item').forEach(item => {
+                observer.observe(item);
+            });
+        });
+
+        // ========== ОБРАБОТКА ОШИБОК ==========
+        window.addEventListener('error', function(e) {
+            console.error('Глобальная ошибка:', e.error);
+            
+            // Показываем пользователю
+            if (e.error && e.error.message && !e.error.message.includes('ResizeObserver')) {
+                const container = document.getElementById('news-container');
+                if (container && !container.innerHTML.includes('error')) {
+                    container.innerHTML += `
+                        <div class="error">
+                            ⚠️ Произошла ошибка на странице
+                            <button class="btn" onclick="location.reload()">🔄 Обновить страницу</button>
+                        </div>
+                    `;
+                }
+            }
+        });
+
+        // ========== ОФФЛАЙН РЕЖИМ ==========
+        window.addEventListener('offline', function() {
+            document.getElementById('server-status').innerHTML = '🌐 Офлайн режим';
+            document.getElementById('server-status').style.color = '#6b7280';
+            
+            const container = document.getElementById('news-container');
+            if (container) {
+                container.innerHTML += `
+                    <div class="warning">
+                        📶 Вы в офлайн режиме. Некоторые функции недоступны.
+                    </div>
+                `;
+            }
+        });
+
+        window.addEventListener('online', function() {
+            checkServerStatus();
+            loadNews(); // Перезагружаем новости
+        });
+    </script>
+
+    <style>
+        /* ДОПОЛНИТЕЛЬНЫЕ СТИЛИ ДЛЯ ГЛАВНОЙ */
+        .hero {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 3rem 2rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 2rem;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .hero h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 1rem;
+            min-width: 120px;
+        }
+
+        .stat-number {
+            display: block;
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #fff, #e0e0e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .project-info {
+            margin: 3rem auto;
+            max-width: 800px;
+            animation: slideIn 0.6s ease 0.3s backwards;
+        }
+
+        .info-card {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .info-card h3 {
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .progress-container {
+            margin: 2rem 0;
+            padding: 0 1rem;
+        }
+
+        .progress-bar {
+            height: 20px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            width: 0;
+            transition: width 1s ease;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            100% { left: 100%; }
+        }
+
+        .progress-text {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            display: block;
+            margin-top: 0.5rem;
+        }
+
+        .news-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .news-actions {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .news-footer {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .like-btn, .share-btn {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+            flex: 1;
+        }
+
+        .like-btn {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .like-btn:hover {
+            background: linear-gradient(135deg, #f87171, #ef4444);
+        }
+
+        footer {
+            background: #424242;
+            color: #e0e0e0;
+            padding: 3rem 2rem 1.5rem;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            max-width: var(--container-width);
+            margin: 0 auto;
+        }
+
+        .footer-section h4 {
+            margin-bottom: 1rem;
+            color: white;
+            font-size: 1.1rem;
+        }
+
+        .footer-section p {
+            margin: 0.5rem 0;
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+
+        .server-status {
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* МОДАЛЬНОЕ ОКНО ДЛЯ МЕДИА */
+        .media-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            position: relative;
+            z-index: 1001;
+            max-width: 90vw;
+            max-height: 90vh;
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-xl);
+            animation: zoomIn 0.3s ease;
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-content img {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-height: 90vh;
+            object-fit: contain;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 1002;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-close:hover {
+            background: rgba(0, 0, 0, 0.9);
+            transform: scale(1.1);
+        }
+
+        /* УВЕДОМЛЕНИЯ */
+        .warning {
+            background: var(--warning-light);
+            color: var(--warning);
+            padding: 1rem;
+            border-radius: var(--border-radius-sm);
+            margin: 1rem 0;
+            border: 1px solid var(--warning);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        /* АДАПТИВНОСТЬ */
+        @media (max-width: 768px) {
+            .hero {
+                padding: 2rem 1rem;
+            }
+            
+            .hero h2 {
+                font-size: 1.8rem;
+            }
+            
+            .hero p {
+                font-size: 1rem;
+            }
+            
+            .hero-stats {
+                gap: 1rem;
+            }
+            
+            .stat {
+                min-width: 100px;
+                padding: 0.5rem;
+            }
+            
+            .stat-number {
+                font-size: 2rem;
+            }
+            
+            .news-footer {
+                flex-direction: column;
+            }
+            
+            .like-btn, .share-btn {
+                width: 100%;
+            }
+        }
+
+        /* АНИМАЦИИ */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .news-item {
+            animation: slideIn 0.5s ease backwards;
+        }
+
+        .news-item:nth-child(1) { animation-delay: 0.1s; }
+        .news-item:nth-child(2) { animation-delay: 0.2s; }
+        .news-item:nth-child(3) { animation-delay: 0.3s; }
+        .news-item:nth-child(4) { animation-delay: 0.4s; }
+        .news-item:nth-child(5) { animation-delay: 0.5s; }
+    </style>
+</body>
+</html>
